@@ -2,6 +2,35 @@
 
 **The ZAO newsletter on Paragraph** - drafting, editing, publishing to Paragraph, and distribution all in one place. 400+ editions of daily build-in-public documentation across three series (Year of the ZAO, Year of the ZABAL, ZTalent).
 
+## Daily flow (decided 2026-11-29, ORD-1100)
+
+Zaal approved this on 2026-11-29 at 18:28. It replaces every earlier description of
+who edits Paragraph. The repo is the source of truth; the Mac Claude pane is the only
+thing that writes to Paragraph.
+
+1. **Codex drafts in the repo.** A Codex lane on the Mac writes the edition to
+   `drafts/` and runs `automation/check-voice.sh` and `automation/check-links.sh`.
+   The draft opens with `zm`, signs off `- BetterCallZaal on behalf of the ZABAL Team`,
+   has no em dashes, and has no betting, trading, price, raise or investment words
+   (that last check is manual; the script does not test it). Every number, name and
+   result comes from a live source, never from memory. Codex never touches Paragraph.
+2. **The Mac writes to Paragraph through the official MCP.** The Mac pane creates
+   the post with `create-post` (status draft, `sendNewsletter` false) or, for an
+   existing draft, reads it with `get-post` and sends the whole document back with
+   `update-post` `bodyJson`, so buttons and embeds survive. It re-reads and checks
+   the result, then gives Zaal the `editorUrl`. Operating detail:
+   `docs/mode-c-mcp-playbook.md`.
+3. **Zaal reviews and sends one fix message.** He reads the preview in Paragraph and
+   sends all fixes to the Mac in one message. Only the Mac edits. Paragraph's chat
+   agent gives suggestions only. The Desktop and Max chat never edit drafts.
+4. **Zaal publishes.** Nothing else publishes, schedules or emails an edition.
+5. **The Mac drafts the socials.** From the published post, the Mac drafts the X post,
+   the X article and the LinkedIn post as Paragraph content drafts grouped with the
+   post (`create-post-content-bucket`, then `create-content`). LinkedIn links go in
+   the first comment. Zaal posts them.
+
+After step 4, record the edition in `published/` (`automation/record-edition.py`).
+
 ## Status (2026-08-25)
 
 The newsletter is shipping. This repo is the home for craft, record and checks -
