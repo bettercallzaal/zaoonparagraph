@@ -1,6 +1,6 @@
 # Year of the ZABAL - Day 333
 
-<!-- Paragraph draft hQNaWQwheYBc7Zfq98qp, created 29 Nov 2026 by the Desktop coordinator in the editor (ORD-1025). Subtitle: Gneric Vibes vs I Man Afrikah live at 7pm ET on stream.wavewarz.info. Draft only; Zaal publishes. -->
+<!-- Paragraph draft hQNaWQwheYBc7Zfq98qp, created 29 Nov 2026 by the Desktop coordinator in the editor (ORD-1025). Subtitle: Gneric Vibes vs IMan Afrikah live at 7pm ET on stream.wavewarz.info. Draft only; Zaal publishes. -->
 
 zm
 
@@ -10,7 +10,7 @@ Tonight at 7:00 PM ET, Gneric Vibes faces IMan Afrikah in a 3-round WaveWarZ Mai
 
 Each round is decided 2 of 3, by the X poll, the live chart vote and the judge. So the audience picks the winner.
 
-If you have never caught one, WaveWarZ battles are live-traded music battles, and anyone can watch. You may know IMan Afrikah from Day 294, when his song "BetterCallZaal" dropped on WaveZStation. Tonight he steps into the Main Event for the first time, and so does Gneric Vibes.
+If you have never caught one, WaveWarZ battles are live head-to-head music battles, and anyone can watch. You may know IMan Afrikah from Day 294, when his song "BetterCallZaal" dropped on WaveZStation. Tonight he steps into the Main Event for the first time, and so does Gneric Vibes.
 
 The live score page is [stream.wavewarz.info.](https://stream.wavewarz.info) The battle also streams on [YouTube,](https://www.youtube.com/watch?v=T19CJ-D8RZ0) [Twitch](https://www.twitch.tv/wavewarzofficial) and [Kick,](https://kick.com/wavewarz) and it is live in X Spaces on [x.com/WaveWarZ.](https://x.com/WaveWarZ) Vote at [wavewarz.com.](https://wavewarz.com)
 
