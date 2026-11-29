@@ -10,9 +10,15 @@ Tonight at 7:00 PM ET, Gneric Vibes faces IMan Afrikah in a WaveWarZ Main Event.
 
 ## Meet the artists
 
-Gneric Vibes is a WaveWarZ artist. Her latest release is "Fake Love", out June 10, 2026. She sat down with me on BCZ YapZ on November 22: [watch the episode.](https://www.youtube.com/watch?v=aBSOk06BRys)
+Gneric Vibes is a music artist from Nigeria, and also a fashion designer, a blockchain educator and a DAO advocate, in her own words on BCZ YapZ. Her latest release is "Fake Love", out June 10, 2026. On the episode she said she found web3 music while looking for ways to grow her Spotify, through a thread by Leo Pastel. She wants fashion to have a community like the one WaveWarZ built for music artists. She has battled on WaveWarZ before: she named Jungle, or maybe Smoke, as her first opponent. Her name does not show up in the WaveWarZ public battle list or the artist leaderboard. [Watch her episode.](https://www.youtube.com/watch?v=aBSOk06BRys)
 
-IMan Afrikah is a ZAO member who leads ZAO Africa and runs Tuesday's Session 2. In September he battled tracks of his own on WaveWarZ, including "TOPIER (ISLAND VILLA RIDDIM)", "NO B.S" and "LIKKU MISS". On Day 294 his song "BetterCallZaal" dropped on WaveZStation, the WaveWarZ team's music store. He was on BCZ YapZ on November 26 to talk about SongChainn: [watch the episode.](https://www.youtube.com/watch?v=arXFHMXXHiE)
+Gneric Vibes: [X](https://x.com/gnericvibes), [Instagram](https://www.instagram.com/gnericvibes), [Farcaster](https://farcaster.xyz/gnericvibes), [Audius](https://audius.co/GladhizA)
+
+IMan Afrikah is a musician and developer in The ZAO. He leads ZAO Africa and runs Tuesday's Session 2. On BCZ YapZ he said he writes, produces, films and markets his own music, and builds tools for the problems musicians face. The WaveWarZ public battle list shows him in 26 quick battles from March 22 to October 1, 2026: 7 wins, 15 losses and 4 with no winner. His most-battled tracks are "ZAO FREESTYLE" (4 battles), "TOPIER (ISLAND VILLA RIDDIM)" (3) and "RUDE BOY" (3). He is not on the WaveWarZ artist leaderboard yet. On Day 294 his song "BetterCallZaal" dropped on WaveZStation, the WaveWarZ team's music store. [Watch his episode.](https://www.youtube.com/watch?v=arXFHMXXHiE)
+
+SongChainn is IMan's platform where any musician can put their music on the blockchain and decide what happens with it. He said he wants it to belong to musicians, not to him, and to make it easy for African artists to get their songs into WaveWarZ battles.
+
+IMan Afrikah: [X](https://x.com/imanafrikah), [Instagram](https://www.instagram.com/imanafrikah), [Farcaster](https://farcaster.xyz/imanafrikah), [Audius](https://audius.co/IManAfrikah), [SongChainn](https://www.songchainn.xyz/artist/3)
 
 ## How a battle works
 
