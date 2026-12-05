@@ -76,6 +76,7 @@ const POST = {
   check("editions links to the blog host", r.body.includes('href="https://blog.thezao.com/year-of-the-zabal-day-1"'), true);
   check("editions hides newsletter-only posts", r.body.includes("/hidden"), false);
   check("editions has an older link", r.body.includes("/editions?cursor=abc123"), true);
+  check("editions share card uses the newest cover", r.body.includes('property="og:image" content="https://storage.googleapis.com/papyrus_images/a.png"'), true);
 
   r = fakeRes();
   await editions({ url: "/api/editions?cursor=%3Cx%3E" }, r, fakeFetch({}));

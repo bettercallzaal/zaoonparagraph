@@ -127,6 +127,21 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-11-01-day-305.md` | 2026-11-01 | 305 | Year of the ZABAL - Day 305 | `KPYoAnEYiIGlHYsfJIHa` |
 | `2026-11-02-day-306.md` | 2026-11-02 | 306 | Year of the ZABAL - Day 306 | `Z1TV9cwYvGuozgvMJ1SP` |
 | `2026-11-03-day-307.md` | 2026-11-03 | 307 | Year of the ZABAL - Day 307 | `y2lTSgmY9fbNDktkt37q` |
+| `2026-11-06-day-310.md` | 2026-11-06 | 310 | Year of the ZABAL - Day 310 | `RtqdaIuoj5vKElnUBtA5` |
+| `2026-11-07-day-311.md` | 2026-11-07 | 311 | Year of the ZABAL - Day 311 | `iN6HmUGDvG3YIOlhUOEM` |
+| `2026-11-08-day-312.md` | 2026-11-08 | 312 | Year of the ZABAL - Day 312 | `dSkTASrtglgfZeF8lf97` |
+| `2026-11-09-day-313.md` | 2026-11-09 | 313 | Year of the ZABAL - Day 313 | `QWUXQasoQnO6IyEvzHwp` |
+| `2026-11-10-day-314.md` | 2026-11-10 | 314 | Year of the ZABAL - Day 314 | `qkzOikltLEJ86vPEvi8k` |
+| `2026-11-15-day-318.md` | 2026-11-15 | 318 | Day 318: the WaveWarZ week, from Hurricane's big fight to a Christmas song | `GgUSl1tDVhcV5fkgdkAX` |
+| `2026-11-15-day-319.md` | 2026-11-15 | 319 | Day 319: S.R. Chappell vs Retrospect, tonight 7 PM EST | `5UPaJFHfFqahS7JB6cJB` |
+| `2026-11-16-day-320.md` | 2026-11-16 | 320 | Day 320: S.R. Chappell sweeps Retrospect, 3 rounds to 0 | `Y5ubaD4W9E65jqXPY5pM` |
+| `2026-11-29-day-333.md` | 2026-11-29 | 333 | Year of the ZABAL - Day 333 | `hQNaWQwheYBc7Zfq98qp` |
+| `2026-11-30-day-334.md` | 2026-11-30 | 334 | Year of the ZABAL - Day 334 | `NeeG3jW5Wt0cuc8TDo0S` |
+| `2026-12-02-day-335.md` | 2026-12-02 | 335 | Year of the ZABAL - Day 335 | `ojFQAalURqryV0Of0pKh` |
+| `2026-12-02-day-336.md` | 2026-12-02 | 336 | Year of the ZABAL - Day 336 | `8QOxMDvHMcwHzNYwJX4A` |
+| `2026-12-03-day-337.md` | 2026-12-03 | 337 | Year of the ZABAL - Day 337 | `zDljnSKWeU35kLgt71QO` |
+| `2026-12-04-day-338.md` | 2026-12-04 | 338 | Year of the ZABAL - Day 338 | `GKbi7TvEqzI9SgPtDp82` |
+| `2026-12-05-day-339.md` | 2026-12-05 | 339 | Year of the ZABAL - Day 339 | `Cym66ooYO9nI9Fw7bJEo` |
 
 Subtitles, cover images and live URLs:
 
@@ -162,6 +177,21 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 339 | The ZAO is a protocol, Sparkz is where it runs, and DJ ZAO is live | https://blog.thezao.com/year-of-the-zabal-day-339 |
+| 338 | A clear line for Sparkz, and a security fix is live | https://blog.thezao.com/year-of-the-zabal-day-338 |
+| 337 | Sparkz is on the App Store, and the alpha Space is recorded | https://blog.thezao.com/year-of-the-zabal-day-337 |
+| 336 | Sparkz alpha is today, with an X Space at 4pm ET | https://blog.thezao.com/year-of-the-zabal-day-336 |
+| 335 | Sparkz is now on the App Store | https://blog.thezao.com/year-of-the-zabal-day-335 |
+| 334 | Sparkz this weekend, and ZAO Fractal #126 tonight at 6pm ET | https://blog.thezao.com/year-of-the-zabal-day-334 |
+| 333 | Gneric Vibes vs IMan Afrikah live at 7pm ET on stream.wavewarz.info | https://blog.thezao.com/year-of-the-zabal-day-333 |
+| 320 | Chappell took all 3 rounds of Sunday's main event. Here is how each round was decided, and where to find both artists. | https://blog.thezao.com/day-320-sr-chappell-sweeps-retrospect-3-rounds-to-0 |
+| 319 | I sat down with both S.R. Chappell and Retrospect on BCZ YapZ yesterday. Tonight at 7 PM EST they battle live in the Space on WaveWarZ. Here is who you are about to hear. | https://blog.thezao.com/day-319-sr-chappell-vs-retrospect-tonight-7-pm-est |
+| 318 | Hurricane took on Zaal's AI track in the biggest fight of the week. Plus a main event, a Christmas song and every result from 4 battle nights. | https://blog.thezao.com/day-318-the-wavewarz-week-from-hurricanes-big-fight-to-a |
+| 314 | The ZAO newsletter now lives at blog.thezao.com. Old links still work and the emails still come from Paragraph. Fractal session 2 is today at noon Eastern. | https://blog.thezao.com/year-of-the-zabal-day-314 |
+| 313 | Fractal 123 did not run tonight: 1 showed and 4 are needed. Session 2 is Tuesday at noon Eastern. Dr. Bruce Banner took last night's battle. | https://blog.thezao.com/year-of-the-zabal-day-313 |
+| 312 | WaveWarZ tonight at 7 PM Eastern: Nessy The Rilla vs Dr. Bruce Banner. Almost 1,700 battles and over 1,000 SOL traded so far. | https://blog.thezao.com/year-of-the-zabal-day-312 |
+| 311 | T minus one to WaveWarZ: Nessy The Rilla vs Dr. Bruce Banner, tomorrow at 7 PM Eastern. | https://blog.thezao.com/year-of-the-zabal-day-311 |
+| 310 | My Singapore POIDH bounty is live: $1,000 to get me to the World Zoroastrian Congress, and your questions come with me | https://blog.thezao.com/year-of-the-zabal-day-310 |
 
 Post ids are also in `automation/post-ids.json`, keyed by the file path here.
 

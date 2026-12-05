@@ -152,7 +152,9 @@ function listPage(data) {
 ${rows}
 </ul>
 ${more}`;
-  return shell({ title: "The ZAO", description: "The daily newsletter of The ZAO.", canonical: ORIGIN + "/editions", image: null, body });
+  // A shared archive link shows the newest edition's cover, so the card is never blank.
+  const cover = (items.find((p) => p && p.imageUrl && p.publishOnline !== false) || {}).imageUrl || null;
+  return shell({ title: "The ZAO", description: "The daily newsletter of The ZAO.", canonical: ORIGIN + "/editions", image: cover, body });
 }
 
 function notFound(heading, line) {
