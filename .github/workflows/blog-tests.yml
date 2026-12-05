@@ -1,0 +1,30 @@
+name: blog tests
+
+# Runs the offline checks for the blog.thezao.com handlers (api/*.js).
+# Why: before this, CI on a PR was only the docs check and Vercel's preview
+# comment, so a PR that broke /editions, an edition page or the sitemap still
+# read green (ORD-1646 verdict on PR 157, 5 Dec 2026).
+# The test file uses fake fetches; the LIVE=1 network checks are not run here.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  blog:
+    name: blog handlers (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # No package.json and no dependencies: the runner image's own node is enough.
+      - run: node --version
+      - name: node automation/test-blog.js
+        run: node automation/test-blog.js

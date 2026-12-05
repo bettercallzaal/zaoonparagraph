@@ -5,6 +5,8 @@ const path = require("path");
 const post = require(path.join(__dirname, "..", "api", "post.js"));
 const editions = require(path.join(__dirname, "..", "api", "editions.js"));
 const b = require(path.join(__dirname, "..", "api", "_blog.js"));
+const sitemap = require(path.join(__dirname, "..", "api", "sitemap.js"));
+const robots = require(path.join(__dirname, "..", "api", "robots.js"));
 
 let fails = 0, n = 0;
 function check(name, got, want) {
@@ -79,7 +81,59 @@ const POST = {
   await editions({ url: "/api/editions?cursor=%3Cx%3E" }, r, fakeFetch({}));
   check("bad cursor is 400", r.statusCode, 400);
 
+  // sitemap.xml: walks every page of the post list, skips email-only and bad slugs
+  const PAGES = {
+    "": { items: [{ slug: "day-2", updatedAt: "1794274688937", publishOnline: true }, { slug: "email-only", publishOnline: false }, { slug: "Bad Slug<", publishOnline: true }], pagination: { hasMore: true, cursor: "c2" } },
+    c2: { items: [{ slug: "day-1", publishedAt: "1794188288937" }], pagination: { hasMore: false } },
+  };
+  const seen = [];
+  const pagedFetch = async (url) => {
+    seen.push(url);
+    const c = (url.match(/cursor=([^&]+)/) || [])[1] || "";
+    return { ok: true, status: 200, json: async () => PAGES[c] || { items: [] } };
+  };
+  r = fakeRes();
+  await sitemap({ url: "/api/sitemap" }, r, pagedFetch);
+  check("sitemap is 200", r.statusCode, 200);
+  check("sitemap is xml", r.headers["content-type"], "application/xml; charset=utf-8");
+  check("sitemap asks for 100 a page", seen[0].includes("limit=100"), true);
+  check("sitemap fetched both pages", seen.length, 2);
+  check("sitemap lists page 1 with lastmod", r.body.includes("<url><loc>https://blog.thezao.com/day-2</loc><lastmod>2026-11-10T"), true);
+  check("sitemap lists page 2", r.body.includes("<loc>https://blog.thezao.com/day-1</loc>"), true);
+  check("sitemap lists /editions", r.body.includes("<loc>https://blog.thezao.com/editions</loc>"), true);
+  check("sitemap skips email-only", r.body.includes("email-only"), false);
+  check("sitemap skips a bad slug", r.body.includes("Bad Slug"), false);
+  check("sitemap url count", (r.body.match(/<url>/g) || []).length, 3);
+  r = fakeRes();
+  let calls = 0;
+  await sitemap({ url: "/api/sitemap" }, r, async () => { calls++; return { ok: true, status: 200, json: async () => ({ items: [{ slug: "a" }], pagination: { hasMore: true, cursor: "same" } }) }; });
+  check("sitemap stops on a repeated cursor", calls, 2);
+  r = fakeRes();
+  await sitemap({ url: "/api/sitemap" }, r, fakeFetch({ "/posts?": 500 }));
+  check("sitemap api error is 502", r.statusCode, 502);
+  check("sitemap error is not cached", r.headers["cache-control"], "no-store");
+  check("sitemap error has no urlset", r.body.includes("<urlset"), false);
+  r = fakeRes();
+  await editions({ url: "/api/editions" }, r, async (url) => { seen.push(url); return { ok: true, status: 200, json: async () => ({ items: [] }) }; });
+  check("editions still asks for 30 a page", seen[seen.length - 1].includes("limit=30"), true);
+
+  r = fakeRes();
+  await sitemap({ url: "/api/sitemap" }, r, async () => ({ ok: true, status: 200, json: async () => ({ items: [] }) }));
+  check("sitemap with no posts is 200", r.statusCode, 200);
+  check("sitemap with no posts lists only /editions", (r.body.match(/<url>/g) || []).length, 1);
+
+  r = fakeRes();
+  robots({ url: "/api/robots" }, r);
+  check("robots is 200 text", r.statusCode + " " + r.headers["content-type"], "200 text/plain; charset=utf-8");
+  check("robots allows all", r.body.includes("User-agent: *\nAllow: /\n"), true);
+  check("robots names the sitemap", r.body.includes("Sitemap: https://blog.thezao.com/sitemap.xml"), true);
+
   if (process.env.LIVE === "1") {
+    r = fakeRes();
+    await sitemap({ url: "/api/sitemap" }, r);
+    check("LIVE sitemap is 200", r.statusCode, 200);
+    check("LIVE sitemap has over 300 urls", (r.body.match(/<url>/g) || []).length > 300, true);
+    check("LIVE sitemap lists Day 313", r.body.includes("<loc>https://blog.thezao.com/year-of-the-zabal-day-313</loc>"), true);
     r = fakeRes();
     await post({ url: "/api/post?slug=year-of-the-zabal-day-313" }, r);
     check("LIVE Day 313 renders 200", r.statusCode, 200);

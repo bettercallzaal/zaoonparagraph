@@ -10,6 +10,16 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "has": [{ "type": "host", "value": "blog.thezao.com" }],
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [{ "type": "host", "value": "blog.thezao.com" }],
+      "destination": "/api/robots"
+    },
+    {
       "source": "/editions",
       "has": [{ "type": "host", "value": "blog.thezao.com" }],
       "destination": "/api/editions"

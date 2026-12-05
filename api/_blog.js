@@ -53,8 +53,8 @@ function getPost(slug, fetchImpl) {
   return api("/publications/" + PUBLICATION_ID + "/posts/slug/" + encodeURIComponent(slug) + "?includeContent=true", fetchImpl);
 }
 
-function listPosts(cursor, fetchImpl) {
-  return api("/publications/" + PUBLICATION_ID + "/posts?limit=30" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), fetchImpl);
+function listPosts(cursor, fetchImpl, limit) {
+  return api("/publications/" + PUBLICATION_ID + "/posts?limit=" + (limit || 30) + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), fetchImpl);
 }
 
 function day(ms) {
