@@ -38,6 +38,7 @@ What that leaves open:
 - **No emojis. No em dashes.** Plain hyphens, text labels.
 - After publishing an edition, generate socials in posting order (Firefly / X-GC / FC-GC / TG / Discord / LinkedIn / FB) as a clipboard - do NOT auto-post. (Global rule: [feedback_newsletter_socials_after_publish].)
 - Spellings: The ZAO, WaveWarZ, ZABAL, COC Concertz, etc. (per the brand glossary).
+- **New-reader rule (standing, ORD-2017):** open with one line for new readers on what The ZAO is, for example "New here? The ZAO is a community of creators and builders. Every day I write down what we built, so anyone can follow along." The first time a name appears (Sparkz, Hearth, Spark, ZAO Fractal, Respect, WaveWarZ, BCZ YapZ, guests and partners), say in one plain sentence what it is and link it. Each section answers what it is, what changed, and why it matters to the reader. Link every PR and page with its full URL. No unexplained jargon, and no price, investment or return language. Keep it short. Link names to [docs/glossary.md](docs/glossary.md) or to their own page.
 
 ## Boundaries
 

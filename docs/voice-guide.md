@@ -17,6 +17,14 @@ this file only holds judgment calls those cannot encode.
   style, with sentence case and commas: Zaal's question on it went unanswered and
   its default stands. The lowercase zero-comma staccato is `check-voice.sh --strict`.
   (Cost six rewrite passes on the Day 223 edition to learn.)
+- New-reader rule (ORD-2017): open with one line for new readers on what The
+  ZAO is; the first time a name appears (Sparkz, Hearth, Spark, ZAO Fractal,
+  Respect, WaveWarZ, BCZ YapZ, guests and partners), say in one plain sentence
+  what it is and link it; each section answers what it is, what changed, why it
+  matters to the reader; link every PR and page with its full URL; no
+  unexplained jargon, no price, investment or return language; short. Terms
+  are defined in `docs/glossary.md`. The opener sits under the `zm` line, so
+  `check-voice.sh` is unchanged: the new-reader line is a human check.
 - The subtitle carries the news; the archive is the strongest receipt; name
   people over ranking them.
 - Receipts over adjectives: a finalist line is built from their actual
