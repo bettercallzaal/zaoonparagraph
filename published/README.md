@@ -127,6 +127,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-11-01-day-305.md` | 2026-11-01 | 305 | Year of the ZABAL - Day 305 | `KPYoAnEYiIGlHYsfJIHa` |
 | `2026-11-02-day-306.md` | 2026-11-02 | 306 | Year of the ZABAL - Day 306 | `Z1TV9cwYvGuozgvMJ1SP` |
 | `2026-11-03-day-307.md` | 2026-11-03 | 307 | Year of the ZABAL - Day 307 | `y2lTSgmY9fbNDktkt37q` |
+| `2026-12-14-day-348.md` | 2026-12-14 | 348 | Year of the ZABAL - Day 348 | `SACKH8rx5UXK6tfxUhc3` |
 
 Subtitles, cover images and live URLs:
 
@@ -162,6 +163,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 348 | Sparkz gets a Listen page full of SONGCHAINN songs, Hearths can hand out their own hats, and DJ ZAO gets 248 more songs cleared to play | https://paragraph.com/@thezao/year-of-the-zabal-day-348 |
 
 Post ids are also in `automation/post-ids.json`, keyed by the file path here.
 
