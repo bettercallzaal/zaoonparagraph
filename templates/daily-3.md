@@ -1,31 +1,44 @@
 # Year of the ZABAL - Day {N}
 
-zm.
+<!--
+subtitle: {the news in one plain sentence}
+edition: {N}
+date: {YYYY-MM-DD, Eastern}
+paragraph-id: {set once the Paragraph draft exists, then never changed}
+approval: DRAFT
+source-commit: {the commit of this file that approval names, set at approval}
+sources (read {date -u}):
+- {claim}: {merged PR link, deploy check, or live check}, {merged | deployed | live-tested | proposed}
+- Not claimed: {what was left out, and why}
+-->
 
-day {N} of building on zabal gamez.
+zm
 
-{one line setting up the theme - what connects today's wins, no names yet}
+New here? The ZAO is a community of creators and builders. Every day I write down what we built, so anyone can follow along.
 
-{win 1: lead with the build, one real number, credit a person by name if there is one, one link, no commas}
+{Lead story. Start with a person or a moment, then what changed. The first time a name appears, say in one plain sentence what it is and link it.}
 
-{win 2: same shape - build, number, name, link}
+{Second development, short. What it is, what changed, why it matters to a reader. Link the PR or page with its full URL.}
 
-{win 3: same shape - build, number, name, link}
+{Optional third development, or what is still being tested. Say plainly when something is built but not yet tried live.}
 
-{closer - one line pulling the theme together, a catchphrase if it fits naturally: the quiet work compounds / it reads the record not your word / builders building for builders / small moves out loud every day}
-
-{optional: coming next - one grounded forward-looking line, no invented plans}
+{One ask: one thing the reader can do today, with one link.}
 
 - BetterCallZaal on behalf of the ZABAL Team
 
 <!--
-FILL RULES (delete this comment before publishing):
-- all lowercase, zero commas anywhere in the body
-- no emojis, no em dashes, no exclamation, no bullet lists - prose only
-- every issue opens with "zm."
-- every fact must trace to something real - a merged PR, a real number, a real doc.
-  never invent a number or a date. if you can't source it, cut it.
-- target 250-480 words total (the zabalnewsletterbuilder voice grader's band)
-- one signature only, exact text above
-- filename convention: drafts/YYYY-MM-DD-day-N.md
+FILL RULES (delete this comment before saving to Paragraph):
+- Voice per docs/voice-guide.md: sentence case and commas (the daily default since 2026-11-01),
+  short paragraphs, prose only. No emojis, no em dashes, no hashtags, no bullet lists in the body.
+  The old lowercase zero-comma style is only check-voice.sh --strict.
+- Open with "zm", then the new-reader line. End with one ask, then the exact signature above.
+- Every claim traces to a row in the sources header. Merged is not deployed, and deployed is
+  not live-tested: write each claim at the level its evidence reaches. Never invent a number
+  or a date. If it cannot be sourced, cut it.
+- No price, investment, token or return language. Names per docs/glossary.md.
+- 250 to 480 words.
+- This file is the only source for the edition (docs/editorial-gates.md). The approved copy
+  lives here before anything is saved to Paragraph. Once approval reads APPROVED, change the
+  text only through a new commit that sets approval back to DRAFT.
+- Filename: drafts/YYYY-MM-DD-day-N.md
 -->

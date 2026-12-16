@@ -18,6 +18,8 @@ What a pass means:
   subtitle matches the draft's subtitle comment
   each paragraph from the zm line matches the saved Tiptap text, in order
   every markdown href in the draft is a link mark in that document
+  no link mark in that document is missing from the draft
+  the post id equals the draft's "paragraph-id:" header line, when the draft has one
 
 The json field may be an object or the string get-post actually returns.
 Markdown is used only when json is missing, and then embeds are not checked.
@@ -77,6 +79,13 @@ def extract_subtitle(text):
         if part:
             return part
     return ""
+
+
+def extract_field(text, name):
+    """A "name: value" line inside the draft's header comment, or ""."""
+    comments = "\n".join(re.findall(r"<!--(.*?)-->", text, re.S))
+    found = re.search(r"(?im)^[ \t]*" + re.escape(name) + r"[ \t]*:[ \t]*(\S+)[ \t]*$", comments)
+    return found.group(1).strip() if found else ""
 
 
 def extract_title(text):
@@ -229,6 +238,16 @@ def check(draft_text, post, expect="draft"):
     else:
         detail = "" if not missing else ": missing " + ", ".join(missing)
         line(not missing, "links: %d href(s) from the draft are in the saved document%s" % (len(want_hrefs), detail))
+    # The other direction: a link in the saved document that the approved file does not
+    # carry, such as one left over from an earlier save or added in the app.
+    extra = sorted(set(href for href in got_hrefs if href not in want_hrefs))
+    line(not extra, "links: no saved href is missing from the draft" if not extra
+         else "links: saved document has href(s) the draft does not: " + ", ".join(extra))
+    want_id = extract_field(draft_text, "paragraph-id")
+    if want_id:
+        saved_id = (post.get("id") or "").strip()
+        line(saved_id == want_id, "post id matches the draft's paragraph-id" if saved_id == want_id
+             else "post id is %r, the draft's paragraph-id is %r: wrong edition" % (saved_id, want_id))
     return fails
 
 

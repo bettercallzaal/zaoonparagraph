@@ -107,6 +107,24 @@ extra = document()
 extra["content"].append(paragraph(text("And a paragraph from the previous save.")))
 expect("an extra saved paragraph fails", run(DRAFT, post(json=extra)), 1, "saved json has 5")
 
+added = document()
+added["content"][2] = paragraph(
+    text("One tap on a cover now starts the song. See "),
+    text("Sparkz", "https://trysparkz.com"),
+    text(" and "),
+    text("this", "https://example.com/old-save"),
+    text("."),
+)
+added_draft = DRAFT.replace("[Sparkz](https://trysparkz.com).", "[Sparkz](https://trysparkz.com) and this.")
+expect("an extra saved link fails", run(added_draft, post(json=added)), 1, "the draft does not: https://example.com/old-save")
+
+IDDRAFT = DRAFT.replace("subtitle: One tap to listen.", "subtitle: One tap to listen.\nparagraph-id: madeupid00")
+expect("a matching paragraph-id passes", run(IDDRAFT, post()), 0, "post id matches")
+expect("a wrong edition id fails", run(IDDRAFT, post(id="otherpost99")), 1, "wrong edition")
+
+escaped = DRAFT.replace("- BetterCallZaal", "\\- BetterCallZaal").replace("starts the song.", "starts   the\nsong.")
+expect("escaped bullet and wrapped whitespace still pass", run(escaped, post()), 0, "All checks passed")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")
