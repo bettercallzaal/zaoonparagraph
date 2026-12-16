@@ -125,6 +125,25 @@ expect("a wrong edition id fails", run(IDDRAFT, post(id="otherpost99")), 1, "wro
 escaped = DRAFT.replace("- BetterCallZaal", "\\- BetterCallZaal").replace("starts the song.", "starts   the\nsong.")
 expect("escaped bullet and wrapped whitespace still pass", run(escaped, post()), 0, "All checks passed")
 
+shaped = DRAFT.replace("One tap on a cover", "## What changed\n\n- One tap on a cover")
+shaped_doc = document()
+shaped_doc["content"][2:3] = [
+    {"type": "heading", "attrs": {"level": 2}, "content": [text("What changed")]},
+    {"type": "bulletList", "content": [{"type": "listItem", "content": [paragraph(
+        text("One tap on a cover now starts the song. See "),
+        text("Sparkz", "https://trysparkz.com"),
+        text("."),
+    )]}]},
+]
+expect("a heading and a bullet list in both pass", run(shaped, post(json=shaped_doc)), 0, "All checks passed")
+flat = document()
+flat["content"][2:3] = [paragraph(text("What changed")), document()["content"][2]]
+expect("a heading saved as a plain paragraph fails", run(shaped, post(json=flat)), 1, "body paragraph")
+bulleted = document()
+bulleted["content"][3] = {"type": "bulletList", "content": [{"type": "listItem", "content": [
+    paragraph(text("BetterCallZaal on behalf of the ZABAL Team"))]}]}
+expect("a signature saved as a bullet fails", run(DRAFT, post(json=bulleted)), 1, "signature was saved as a bullet")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")

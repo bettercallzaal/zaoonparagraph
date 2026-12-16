@@ -142,20 +142,41 @@ def saved_blocks(doc):
         walk(node)
         return norm("".join(parts))
 
-    def take(node):
+    # Headings and list items read back with the markdown marker the draft file uses
+    # ("## ", "- ", "1. "), so a file written with headings or a list can match.
+    def take(node, marker=""):
         kind = node.get("type")
-        if kind in ("paragraph", "heading"):
+        if kind == "heading":
             text = block_text(node)
             if text:
-                blocks.append(text)
+                level = (node.get("attrs") or {}).get("level") or 2
+                blocks.append("#" * int(level) + " " + text)
+            return
+        if kind == "paragraph":
+            text = block_text(node)
+            if text:
+                blocks.append(marker + text)
+                if marker:
+                    LISTED.append(len(blocks) - 1)
+            return
+        if kind in ("bulletList", "orderedList"):
+            start = (node.get("attrs") or {}).get("start") or 1
+            for n, item in enumerate(node.get("content") or []):
+                if isinstance(item, dict):
+                    mark = "- " if kind == "bulletList" else "%d. " % (int(start) + n)
+                    for child in item.get("content") or []:
+                        if isinstance(child, dict):
+                            take(child, mark)
             return
         for child in node.get("content") or []:
             if isinstance(child, dict):
-                take(child)
+                take(child, marker)
 
+    LISTED = []
     for node in doc.get("content") or []:
         if isinstance(node, dict):
             take(node)
+    saved_blocks.listed = LISTED
     return blocks, hrefs
 
 
@@ -222,6 +243,12 @@ def check(draft_text, post, expect="draft"):
     if source == "markdown":
         print("UNKNOWN  no json on the read-back, so embeds and buttons were not compared")
 
+    listed = getattr(saved_blocks, "listed", []) if source == "json" else []
+    signed = [i for i, block in enumerate(got) if block.startswith("- BetterCallZaal")]
+    if signed:
+        as_list = signed[-1] in listed
+        line(not as_list, "signature is a plain paragraph" if not as_list
+             else "signature was saved as a bullet list item, not a paragraph")
     if want == got:
         line(True, "body: %d paragraph(s) match the %s" % (len(want), source))
     else:
