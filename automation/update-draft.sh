@@ -103,4 +103,5 @@ if [ "$SUCCESS" != "True" ]; then
   exit 2
 fi
 
-echo "Post ${POST_ID} updated. This does not change its publish status - verify that separately if unsure."
+echo "Post ${POST_ID} updated. This response has no status and no body, so it cannot show that the new text landed."
+echo "Save a get-post of this id and run: python3 automation/check-readback.py <draft.md> <get-post.json>"

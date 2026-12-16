@@ -143,6 +143,13 @@ Bearer API key (developers/content.md). These are the parts we touch:
 - **Cover:** Use Add cover, Change cover or Remove cover on the draft in the app. An Article
   drawn in the app from one of your articles opens with that article's cover and a closing
   link back to it. An API draft is text only, so its cover is added in the app.
+- **Do not update an X article through the MCP after the cover is on** (read 2026-12-16,
+  not re-tested with a live update). `@paragraph-com/mcp` 4.2.0 has no `coverImageUrl`
+  field, rejects `media`, and replaces `body` wholesale, so an update cannot send the
+  cover back. The REST content doc the same day lists `coverImageUrl` and says images
+  added in the app are kept. Those two disagree. `build-socials.py` does not update.
+  `canonicalUrl` fails the in-app check unless the same URL is a markdown link in the
+  body. The MCP schema says that, and `build-socials.py` refuses a bare edition URL.
 - **Publishing:** You publish now or schedule on the Calendar. What you approve is what
   goes out, word for word. **Once published, an Article cannot be edited or removed from
   Paragraph.**

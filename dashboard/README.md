@@ -64,7 +64,7 @@ The server has to run where the repo and the scripts are, so a hosted Vercel fun
 | `status.sh`, `test-all.sh`, `check-published.sh`, self-tests, `collect-wins.sh` | Today and Jobs |
 | `git commit`, `push`, `gh pr create` | Jobs, Save to GitHub |
 
-Still outside it: changing the number in Canva, since that drives his Chrome through the zabal-cover skill. The Paragraph MCP flow and the in-app agent, which need Claude or the Paragraph app. Agent paste and Open editor hand off to them. Deleting anything on Paragraph, on purpose.
+Still outside it: changing the number in Canva, since that drives his Chrome through the zabal-cover skill. The Paragraph MCP flow and the in-app agent, which need Claude or the Paragraph app. Agent paste and Open editor hand off to them. Open editor goes to `https://app.paragraph.com/editor/<id>`. The MCP's own `editorUrl` uses `paragraph.com`, which redirects to a login page. Deleting anything on Paragraph, on purpose.
 
 ## Test it
 

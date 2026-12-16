@@ -18,10 +18,115 @@ path and can now do everything they do except thumbnails-from-template.
 3. `update-post` with `id` and `bodyJson` (NOT `json` - a wrong param name is
    silently ignored and the tool answers "No updatable fields were provided").
    `title` updates in the same call.
-4. Re-read `get-post` and verify node-by-node before telling anyone it is done.
+4. Re-read `get-post` and run `automation/check-readback.py` on that result
+   before telling anyone it is done. A success reply is not a check.
 
 The concurrency guard fires if the writer edited in the browser after your last
 read: re-read, find their change, preserve it, re-apply. Never force.
+
+## Editor link (checked 2026-12-16)
+
+`create-post` and `update-post` return `editorUrl` as
+`https://paragraph.com/editor/<id>`. That string is built in
+`@paragraph-com/mcp` 4.2.0 (`PARAGRAPH_FRONTEND` is `https://paragraph.com`).
+`get-post` does not return `editorUrl` at all. A request to
+`https://paragraph.com/editor/<id>` answers 307 and lands on
+`https://paragraph.com/login`. The editor Zaal opens is
+`https://app.paragraph.com/editor/<id>`, which answers 200 before sign-in.
+
+Do not hand over the MCP `editorUrl`. Run it through the normalizer, which
+also accepts a bare post id:
+
+```
+python3 automation/editor-url.py 'https://paragraph.com/editor/<id>'
+python3 automation/editor-url.py <id>
+```
+
+Both print `https://app.paragraph.com/editor/<id>`. A reader URL
+(`blog.thezao.com`, or `paragraph.com/@thezao/<slug>`) is refused. The desk's
+Open editor link uses the same app host.
+
+## Read-back after a save (checked 2026-12-16)
+
+`update-post` ignores a body that was not sent as `bodyJson`, and the reply
+can still look like success. `update-draft.sh` says the same about its own
+response: no status, no body. Day 349 is the case. On 2026-12-16 that draft
+was still status `draft` (id `gzTAyN6mQ2tLvSPRHgcm`). This repo has no Day 349
+source file, so nothing on disk could have been compared to it, and the body
+then on the draft was about the same listen-and-play work as its subtitle.
+The next save still has to be compared. The script does not call Paragraph.
+
+1. `get-post` with `id` and `includeContent` true. Save the whole result as JSON.
+2. The draft file needs an H1, a `zm` line, and a subtitle comment, either
+   `subtitle:` inside the header comment or `SUBTITLE (Paragraph field):`.
+3. Run `python3 automation/check-readback.py drafts/<file>.md <get-post.json>`.
+
+A pass means the saved post is still a draft, `scheduledAt` is unset,
+`sendNewsletter` is not true, and the title, subtitle, paragraphs and hrefs
+match the file. Paragraphs are read from the Tiptap `json` (a string or an
+object; `get-post` returns a string). Markdown is the fallback only when
+`json` is missing, and then the script says embeds were not compared. Exit 1
+names the first paragraph that still differs, which is the old-text failure.
+Exit 2 means the check could not run. Nothing in the script writes.
+
+`--expect published` is only for a post Zaal has already published. The save
+of a draft uses the default.
+
+## Read-only tools, and the ones that stay untouched
+
+The hosted server is `https://mcp.paragraph.com/mcp`. These reads are in
+scope. None of them publish, schedule, or email.
+
+- `get-me`, before a long run: plan, credits used, emails used. Do not copy
+  that payload into the repo. It is account state, not an edition.
+- `analytics-query`, with SQL from `automation/edition-snapshot.py <post-id>`.
+  The script prints two statements and does not run them. The first is the
+  lifetime row on `post_analytics_summary` (sends, unique opens, unique
+  clicks, views). The second is recipients, opens at 24h and 72h, and
+  clickers at 24h and 72h. Opens use `newsletter_metrics.first_opened_at`.
+  There is no `first_clicked_at`. Clickers use
+  `newsletter_link_clicks.created_at`, the row's first recorded click.
+  Both statements were checked against `analytics-schema` on 2026-12-16.
+  Do not add `subscribing_user_id`, `is_opened_code`, email, or wallet.
+  The post id is `posts.firestore_id`, not the numeric `posts.id`.
+- `analytics-search-ai` for search and AI visits. That report is not in the
+  SQL schema. Use `period` `weekly` or `all`, and read `topContent` for the
+  edition's slug. Crawler fields are empty when `crawlerTrackingAvailable`
+  is false, which means there is no custom site being tracked.
+- `list-schedule` for the calendar, from 30 days back to 30 days ahead.
+  Read it. Do not call `approve-entry`, `approve-all-entries`, or
+  `launch-agent-run`.
+- `get-post-content-bucket` before any social draft, so a second set is not
+  created. After repurposing, the group should hold a `tweet`, an
+  `x_article`, and a `linkedin`. `get-content-bucket` and
+  `list-content-buckets` are the same read when you already have the id.
+  `create-post-content-bucket` creates the group. Use it only when Zaal has
+  asked for the social drafts, which is what `build-socials.py --write-drafts`
+  already does.
+- `send-test-email` sends a preview of a draft to the publication owner and
+  to nobody else. Agents do not call it. Zaal sends the test.
+
+`analytics.sh` remains the weekly warehouse read. It is the same
+`POST /api/v1/analytics/query` endpoint, with a key, and its default queries
+are publication-wide. The snapshot script is the per-edition one.
+
+## X article guardrails (checked 2026-12-16, not by updating one)
+
+Do not `update-content` an X article after its cover is on. The MCP content
+schema in package 4.2.0 has no `coverImageUrl` field, `additionalProperties`
+is false, and `media` is rejected. `body` replaces the whole artifact, so an
+update cannot send the cover back. The REST content doc the same day lists
+`coverImageUrl` as optional and says images added in the app are kept. Those
+two descriptions disagree. This lane did not call `update-content`, so the
+drop was not re-tested. `build-socials.py` already refuses to update a draft.
+The cover is added in the app, by Zaal. A text fix after that is a new draft,
+or his own edit, not an MCP update.
+
+`canonicalUrl` on an X article fails the in-app check unless that same URL is
+a markdown link in the body. The MCP schema says so, and the app validates
+the same way. `build-socials.py` sets `canonicalUrl` to the edition URL and
+refuses an X article where that URL is only a bare string. A markdown link
+`[Day N](https://blog.thezao.com/<slug>)` is the form that passes.
 
 ## Image hosting - the sandbox-path trap and the laundering trick
 
