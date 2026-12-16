@@ -138,6 +138,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-11-29-day-333.md` | 2026-11-29 | 333 | Year of the ZABAL - Day 333 | `hQNaWQwheYBc7Zfq98qp` |
 | `2026-11-30-day-334.md` | 2026-11-30 | 334 | Year of the ZABAL - Day 334 | `NeeG3jW5Wt0cuc8TDo0S` |
 | `2026-12-02-day-335.md` | 2026-12-02 | 335 | Year of the ZABAL - Day 335 | `ojFQAalURqryV0Of0pKh` |
+| `2026-12-02-day-336.md` | 2026-12-02 | 336 | Year of the ZABAL - Day 336 | `8QOxMDvHMcwHzNYwJX4A` |
 
 Subtitles, cover images and live URLs:
 
@@ -173,6 +174,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 336 | Sparkz alpha is today, with an X Space at 4pm ET | https://blog.thezao.com/year-of-the-zabal-day-336 |
 | 335 | Sparkz is now on the App Store | https://blog.thezao.com/year-of-the-zabal-day-335 |
 | 334 | Sparkz this weekend, and ZAO Fractal #126 tonight at 6pm ET | https://blog.thezao.com/year-of-the-zabal-day-334 |
 | 333 | Gneric Vibes vs IMan Afrikah live at 7pm ET on stream.wavewarz.info | https://blog.thezao.com/year-of-the-zabal-day-333 |
