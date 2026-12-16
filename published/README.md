@@ -129,6 +129,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-11-03-day-307.md` | 2026-11-03 | 307 | Year of the ZABAL - Day 307 | `y2lTSgmY9fbNDktkt37q` |
 | `2026-11-06-day-310.md` | 2026-11-06 | 310 | Year of the ZABAL - Day 310 | `RtqdaIuoj5vKElnUBtA5` |
 | `2026-11-07-day-311.md` | 2026-11-07 | 311 | Year of the ZABAL - Day 311 | `iN6HmUGDvG3YIOlhUOEM` |
+| `2026-11-08-day-312.md` | 2026-11-08 | 312 | Year of the ZABAL - Day 312 | `dSkTASrtglgfZeF8lf97` |
 
 Subtitles, cover images and live URLs:
 
@@ -164,6 +165,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 312 | WaveWarZ tonight at 7 PM Eastern: Nessy The Rilla vs Dr. Bruce Banner. Almost 1,700 battles and over 1,000 SOL traded so far. | https://blog.thezao.com/year-of-the-zabal-day-312 |
 | 311 | T minus one to WaveWarZ: Nessy The Rilla vs Dr. Bruce Banner, tomorrow at 7 PM Eastern. | https://blog.thezao.com/year-of-the-zabal-day-311 |
 | 310 | My Singapore POIDH bounty is live: $1,000 to get me to the World Zoroastrian Congress, and your questions come with me | https://blog.thezao.com/year-of-the-zabal-day-310 |
 
