@@ -147,6 +147,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-12-08-day-342.md` | 2026-12-08 | 342 | Year of the ZABAL - Day 342 | `zZtFifrs8AaKtbuHiAdB` |
 | `2026-12-10-day-343.md` | 2026-12-10 | 343 | Year of the ZABAL - Day 343 | `CLdXhEhmSR3HXFhssUoM` |
 | `2026-12-11-day-344.md` | 2026-12-11 | 344 | Year of the ZABAL - Day 344 | `DehXc4JTFLZsyUG1k62B` |
+| `2026-12-13-day-347.md` | 2026-12-13 | 347 | Year of the ZABAL - Day 347 | `2Oin6CA9Xfy3JW1yud61` |
 
 Subtitles, cover images and live URLs:
 
@@ -182,6 +183,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 347 | ZAO Fractal 128 is tomorrow, Monday December 14, at 6pm Eastern on The ZAO Discord. Come share your week. | https://blog.thezao.com/year-of-the-zabal-day-347 |
 | 344 | I'm going to the World Zoroastrian Congress in Singapore, and my community is helping me get there | https://blog.thezao.com/year-of-the-zabal-day-344 |
 | 343 | DJ ZAO has its own token, a launch video and a bounty for your best idea | https://blog.thezao.com/year-of-the-zabal-day-343 |
 | 342 | BCZ YapZ with Tom from Jub Jub, live today at 5pm Eastern, plus what went live Monday | https://blog.thezao.com/year-of-the-zabal-day-342 |
