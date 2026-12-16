@@ -141,6 +141,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-12-02-day-336.md` | 2026-12-02 | 336 | Year of the ZABAL - Day 336 | `8QOxMDvHMcwHzNYwJX4A` |
 | `2026-12-03-day-337.md` | 2026-12-03 | 337 | Year of the ZABAL - Day 337 | `zDljnSKWeU35kLgt71QO` |
 | `2026-12-04-day-338.md` | 2026-12-04 | 338 | Year of the ZABAL - Day 338 | `GKbi7TvEqzI9SgPtDp82` |
+| `2026-12-05-day-339.md` | 2026-12-05 | 339 | Year of the ZABAL - Day 339 | `Cym66ooYO9nI9Fw7bJEo` |
 
 Subtitles, cover images and live URLs:
 
@@ -176,6 +177,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 339 | The ZAO is a protocol, Sparkz is where it runs, and DJ ZAO is live | https://blog.thezao.com/year-of-the-zabal-day-339 |
 | 338 | A clear line for Sparkz, and a security fix is live | https://blog.thezao.com/year-of-the-zabal-day-338 |
 | 337 | Sparkz is on the App Store, and the alpha Space is recorded | https://blog.thezao.com/year-of-the-zabal-day-337 |
 | 336 | Sparkz alpha is today, with an X Space at 4pm ET | https://blog.thezao.com/year-of-the-zabal-day-336 |
