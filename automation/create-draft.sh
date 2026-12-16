@@ -124,4 +124,8 @@ PY
   echo "Recorded post id in automation/post-ids.json"
 fi
 
-echo "Draft created on Paragraph. Status confirmed: draft. Go publish it yourself when ready."
+echo "Draft created on Paragraph. The create response said draft. That is not a body check."
+echo "Save a get-post of this id and run: python3 automation/check-readback.py <draft.md> <get-post.json>"
+if [ -n "$POST_ID" ]; then
+  echo "The editor link is https://app.paragraph.com/editor/${POST_ID}"
+fi

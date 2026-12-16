@@ -17,8 +17,11 @@ thing that writes to Paragraph.
 2. **The Mac writes to Paragraph through the official MCP.** The Mac pane creates
    the post with `create-post` (status draft, `sendNewsletter` false) or, for an
    existing draft, reads it with `get-post` and sends the whole document back with
-   `update-post` `bodyJson`, so buttons and embeds survive. It re-reads and checks
-   the result, then gives Zaal the `editorUrl`. Operating detail:
+   `update-post` `bodyJson`, so buttons and embeds survive. It re-reads with
+   `get-post` and runs `automation/check-readback.py` against the draft file.
+   The link it gives Zaal comes from `automation/editor-url.py`: the MCP
+   `editorUrl` is `https://paragraph.com/editor/<id>`, and the editor he opens
+   is `https://app.paragraph.com/editor/<id>`. Operating detail:
    `docs/mode-c-mcp-playbook.md`.
 3. **Zaal reviews and sends one fix message.** He reads the preview in Paragraph and
    sends all fixes to the Mac in one message. Only the Mac edits. Paragraph's chat
@@ -85,6 +88,18 @@ automation/make-agent-paste.sh drafts/zaostock/<filename> [--clip]
 # unique CLICKERS as well as clicks: 0 to 2 per edition out of 419 sends.
 # --sql "SELECT ..." runs one ad-hoc query. The endpoint takes `sql`, not `query`.
 automation/analytics.sh [--sql "SELECT ..."]
+
+# The editor link Zaal opens. The MCP editorUrl uses paragraph.com, which
+# redirects to a login page. This prints https://app.paragraph.com/editor/<id>.
+python3 automation/editor-url.py <editorUrl-or-post-id>
+
+# After get-post, compare the saved draft to the file. No network. Exit 1
+# when the status, subtitle, or body still differs.
+python3 automation/check-readback.py drafts/<file>.md <get-post.json>
+
+# SQL for one edition's sends, opens and clicks at 24h and 72h. Printed only.
+# Pass each statement to the MCP analytics-query tool. No subscriber columns.
+python3 automation/edition-snapshot.py <post-id>
 
 # Queue + drift: what's pushed, what's pending, and any edition that went live
 # without landing in published/. Exits non-zero on drift.

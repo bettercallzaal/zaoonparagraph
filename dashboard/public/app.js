@@ -437,7 +437,7 @@ async function viewEdit(rel) {
     h('div', { class: 'in' }, postLine,
       h('label', { class: 'f' }, 'Post id, for a draft made in Paragraph or by the MCP', h('div', { class: 'row' }, idInput)),
       h('div', { class: 'row' }, h('button', { class: 'btn quiet', type: 'button', onclick: saveId }, 'Link this id'),
-        currentId() && h('a', { class: 'btn quiet', href: 'https://paragraph.com/editor/' + encodeURIComponent(currentId()), target: '_blank', rel: 'noopener' }, 'Open editor')),
+        currentId() && h('a', { class: 'btn quiet', href: 'https://app.paragraph.com/editor/' + encodeURIComponent(currentId()), target: '_blank', rel: 'noopener' }, 'Open editor')),
       !readOnly && h('label', { class: 'tick' }, force, h('span', null, 'Skip the voice and link gates. Only when you have read it yourself.')),
       !readOnly && h('div', { class: 'row' },
         h('button', { class: 'btn ink', type: 'button', onclick: withSave(() => confirmJob('create-draft', { path: f.path, force: force.checked }, () => { state.overview = null; })) }, 'Push new draft'),
