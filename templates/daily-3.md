@@ -6,6 +6,10 @@ edition: {N}
 date: {YYYY-MM-DD, Eastern}
 paragraph-id: {set once the Paragraph draft exists, then never changed}
 approval: DRAFT
+category: {music/WaveWarZ | product | community/Fractal | personal | governance | other}
+ask: {the one reader ask, in a few words}
+distribution-planned: {for example X Article, X native text, LinkedIn, Farcaster}
+distribution-published: {filled after Zaal posts: what actually went out}
 source-commit: {the commit of this file that approval names, set at approval}
 sources (read {date -u}):
 - {claim}: {merged PR link, deploy check, or live check}, {merged | deployed | live-tested | proposed}

@@ -16,6 +16,8 @@ editor are not sources. The header comment (see `templates/daily-3.md`) holds:
 | `approval` | `DRAFT`, `APPROVED`, `SKIPPED`, `SCHEDULED` or `PUBLISHED` |
 | `source-commit` | The commit of this file that the approval names |
 | `sources` | The claim-to-source table for Gate 1 |
+| `category` / `ask` | Category (the scorecard list) and the one reader ask |
+| `distribution-planned` / `distribution-published` | Channels planned at draft, and what actually went out. Copied to the Notion edition scorecard, where Grok Main adds the measurements |
 
 An approved file is never overwritten in place. A change after approval is a new commit that
 sets `approval: DRAFT`, and goes back through both gates. A skipped day keeps its file and
