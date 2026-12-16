@@ -133,6 +133,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-11-09-day-313.md` | 2026-11-09 | 313 | Year of the ZABAL - Day 313 | `QWUXQasoQnO6IyEvzHwp` |
 | `2026-11-10-day-314.md` | 2026-11-10 | 314 | Year of the ZABAL - Day 314 | `qkzOikltLEJ86vPEvi8k` |
 | `2026-11-15-day-318.md` | 2026-11-15 | 318 | Day 318: the WaveWarZ week, from Hurricane's big fight to a Christmas song | `GgUSl1tDVhcV5fkgdkAX` |
+| `2026-11-15-day-319.md` | 2026-11-15 | 319 | Day 319: S.R. Chappell vs Retrospect, tonight 7 PM EST | `5UPaJFHfFqahS7JB6cJB` |
 
 Subtitles, cover images and live URLs:
 
@@ -168,6 +169,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 319 | I sat down with both S.R. Chappell and Retrospect on BCZ YapZ yesterday. Tonight at 7 PM EST they battle live in the Space on WaveWarZ. Here is who you are about to hear. | https://blog.thezao.com/day-319-sr-chappell-vs-retrospect-tonight-7-pm-est |
 | 318 | Hurricane took on Zaal's AI track in the biggest fight of the week. Plus a main event, a Christmas song and every result from 4 battle nights. | https://blog.thezao.com/day-318-the-wavewarz-week-from-hurricanes-big-fight-to-a |
 | 314 | The ZAO newsletter now lives at blog.thezao.com. Old links still work and the emails still come from Paragraph. Fractal session 2 is today at noon Eastern. | https://blog.thezao.com/year-of-the-zabal-day-314 |
 | 313 | Fractal 123 did not run tonight: 1 showed and 4 are needed. Session 2 is Tuesday at noon Eastern. Dr. Bruce Banner took last night's battle. | https://blog.thezao.com/year-of-the-zabal-day-313 |
