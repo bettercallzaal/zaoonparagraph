@@ -144,6 +144,7 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-12-05-day-339.md` | 2026-12-05 | 339 | Year of the ZABAL - Day 339 | `Cym66ooYO9nI9Fw7bJEo` |
 | `2026-12-07-day-340.md` | 2026-12-07 | 340 | Year of the ZABAL - Day 340 | `zVgx0TYzYTFTLASL1Wgm` |
 | `2026-12-07-day-341.md` | 2026-12-07 | 341 | Year of the ZABAL - Day 341 | `3A6XSivgiEd14GinSxKM` |
+| `2026-12-08-day-342.md` | 2026-12-08 | 342 | Year of the ZABAL - Day 342 | `zZtFifrs8AaKtbuHiAdB` |
 
 Subtitles, cover images and live URLs:
 
@@ -179,6 +180,7 @@ Subtitles, cover images and live URLs:
 | 305 | Fractal 122 is tomorrow at 6 PM Eastern. Here is all you need to get ready. | https://paragraph.com/@thezao/year-of-the-zabal-day-305 |
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
+| 342 | BCZ YapZ with Tom from Jub Jub, live today at 5pm Eastern, plus what went live Monday | https://blog.thezao.com/year-of-the-zabal-day-342 |
 | 341 | The ZAO Fractal is tonight, Monday at 6pm Eastern on Discord. Here is how a room works and how to join. | https://blog.thezao.com/year-of-the-zabal-day-341 |
 | 340 | A Feedback link on Sparkz, and one front door for ZAO DEVZ | https://blog.thezao.com/year-of-the-zabal-day-340 |
 | 339 | The ZAO is a protocol, Sparkz is where it runs, and DJ ZAO is live | https://blog.thezao.com/year-of-the-zabal-day-339 |
