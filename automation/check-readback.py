@@ -22,8 +22,10 @@ What a pass means:
   the post id equals the draft's "paragraph-id:" header line, when the draft has one
 
 The json field may be an object or the string get-post actually returns.
-Markdown is used only when json is missing, and then embeds are not checked.
-Exit 0 all passed, 1 a check failed, 2 the check could not run.
+It must be a Tiptap document. A read-back without one (json missing, null, a
+list, or markdown only) cannot run: markdown is lossy and drops embeds and links,
+so it is never compared. An error envelope ("error" or "isError") cannot run.
+Exit 0 all passed, 1 a check failed, 2 the check could not run. Exit 2 is never a pass.
 """
 import json, re, sys
 
@@ -195,9 +197,15 @@ def saved_blocks(doc):
     return blocks, hrefs
 
 
+def is_error(item):
+    return isinstance(item, dict) and (item.get("isError") or item.get("error"))
+
+
 def load_post(data):
     if not isinstance(data, dict):
         raise CannotRun("the read-back is not a JSON object")
+    if is_error(data) or is_error(data.get("post")):
+        raise CannotRun("the read-back is an error response, not a saved post")
     post = data.get("post") if isinstance(data.get("post"), dict) and "title" not in data else data
     if not isinstance(post, dict):
         raise CannotRun("the read-back has no post")
@@ -212,15 +220,13 @@ def load_post(data):
 
 
 def saved_body(post):
+    # Only the Tiptap document counts. The markdown fallback used to print UNKNOWN and
+    # still exit 0, and it cut everything before zm, so stale text there was never seen.
     document = post.get("json")
-    if isinstance(document, dict):
+    if isinstance(document, dict) and document.get("type") == "doc":
         blocks, hrefs = saved_blocks(document)
         return blocks, hrefs, "json"
-    markdown = post.get("markdown") or ""
-    if markdown.strip():
-        blocks, hrefs = blocks_from_markdown(markdown, require_zm=False)
-        return blocks, hrefs, "markdown"
-    raise CannotRun("the read-back has no json and no markdown")
+    raise CannotRun("the read-back has no Tiptap json document (read get-post with includeContent)")
 
 
 def check(draft_text, post, expect="draft"):
@@ -255,10 +261,7 @@ def check(draft_text, post, expect="draft"):
     saved_subtitle = (post.get("subtitle") or "").strip()
     line(saved_subtitle == subtitle, "subtitle matches the draft comment" if saved_subtitle == subtitle
          else "subtitle is %r, draft comment is %r" % (clip(saved_subtitle), clip(subtitle)))
-    if source == "markdown":
-        print("UNKNOWN  no json on the read-back, so embeds and buttons were not compared")
-
-    listed = getattr(saved_blocks, "listed", []) if source == "json" else []
+    listed = getattr(saved_blocks, "listed", [])
     signed = [i for i, block in enumerate(got) if block.startswith("- BetterCallZaal")]
     if signed:
         as_list = signed[-1] in listed

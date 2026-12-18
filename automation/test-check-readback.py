@@ -163,6 +163,18 @@ stale_after["content"].insert(2, {"type": "blockquote", "content": [paragraph(te
 stale_after["content"][3] = paragraph(text("Yesterday's notes are still in the draft."))
 expect("R6d a stale paragraph after a quote fails at that paragraph", run(QUOTED, post(json=stale_after)), 1, "body paragraph 4")
 
+MD = "zm\n\nNew here? The ZAO is a community of creators and builders. Every day I write down what we built, so anyone can follow along.\n\nOne tap on a cover now starts the song. See [Sparkz](https://trysparkz.com).\n\n\\- BetterCallZaal on behalf of the ZABAL Team"
+no_json = post(markdown=MD)
+del no_json["json"]
+expect("markdown with no json cannot run", run(DRAFT, no_json), 2, "no Tiptap json")
+expect("json the string null cannot run", run(DRAFT, post(json="null", markdown=MD)), 2, "no Tiptap json")
+expect("json a list cannot run", run(DRAFT, post(json="[]", markdown=MD)), 2, "no Tiptap json")
+expect("an isError envelope cannot run", run(DRAFT, {"isError": True, "post": post()}), 2, "error response")
+expect("an error field on the post cannot run", run(DRAFT, post(error="Forbidden")), 2, "error response")
+pre_zm = document()
+pre_zm["content"].insert(0, paragraph(text("STALE LEFTOVER PARAGRAPH")))
+expect("stale text before zm in the saved json fails", run(DRAFT, post(json=pre_zm)), 1, "STALE LEFTOVER PARAGRAPH")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")
