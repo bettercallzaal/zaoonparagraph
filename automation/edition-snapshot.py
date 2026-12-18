@@ -11,8 +11,14 @@ subscriber column. The result of these two statements is counts only.
 
 Columns were read from analytics-schema on 2026-12-16:
   opens at 24h and 72h use newsletter_metrics.first_opened_at against sent_at
-  there is no first_clicked_at. clickers at those ages use
+  there is no first_clicked_at. clicks at those ages use
   newsletter_link_clicks.created_at, the row's first recorded click
+
+Every windowed number is a count of newsletter_metrics rows, COUNT(DISTINCT m.id),
+and the columns say so: send_rows, open_rows_24h, open_rows_72h, click_rows_24h,
+click_rows_72h. They are not distinct people. One person can have more than one
+row for an edition (a resend, a second subscription row). A distinct-people count
+needs subscribing_user_id, which this script refuses. That decision is Zaal's.
   post_analytics_summary is the lifetime row, not an age window
   search and AI visits are not in this schema. Those are analytics-search-ai
 
@@ -44,19 +50,19 @@ def queries(post_id):
     )
     ages = (
         "SELECT "
-        "COUNT(*) FILTER (WHERE m.sent_at IS NOT NULL) AS recipients, "
-        "COUNT(*) FILTER (WHERE m.first_opened_at IS NOT NULL "
-        "AND m.first_opened_at <= m.sent_at + INTERVAL '24 hours') AS opens_24h, "
-        "COUNT(*) FILTER (WHERE m.first_opened_at IS NOT NULL "
-        "AND m.first_opened_at <= m.sent_at + INTERVAL '72 hours') AS opens_72h, "
+        "COUNT(DISTINCT m.id) FILTER (WHERE m.sent_at IS NOT NULL) AS send_rows, "
+        "COUNT(DISTINCT m.id) FILTER (WHERE m.first_opened_at IS NOT NULL "
+        "AND m.first_opened_at <= m.sent_at + INTERVAL '24 hours') AS open_rows_24h, "
+        "COUNT(DISTINCT m.id) FILTER (WHERE m.first_opened_at IS NOT NULL "
+        "AND m.first_opened_at <= m.sent_at + INTERVAL '72 hours') AS open_rows_72h, "
         "COUNT(DISTINCT m.id) FILTER (WHERE EXISTS ("
         "SELECT 1 FROM newsletter_link_clicks c "
         "WHERE c.newsletter_metric_id = m.id "
-        "AND c.created_at <= m.sent_at + INTERVAL '24 hours')) AS clickers_24h, "
+        "AND c.created_at <= m.sent_at + INTERVAL '24 hours')) AS click_rows_24h, "
         "COUNT(DISTINCT m.id) FILTER (WHERE EXISTS ("
         "SELECT 1 FROM newsletter_link_clicks c "
         "WHERE c.newsletter_metric_id = m.id "
-        "AND c.created_at <= m.sent_at + INTERVAL '72 hours')) AS clickers_72h "
+        "AND c.created_at <= m.sent_at + INTERVAL '72 hours')) AS click_rows_72h "
         "FROM newsletter_metrics m "
         "JOIN posts p ON p.id = m.post_id "
         "WHERE p.firestore_id = %s" % quoted
@@ -82,8 +88,8 @@ def main(argv):
     print("-- lifetime, from post_analytics_summary. Not an age window.")
     print(lifetime)
     print()
-    print("-- recipients, opens and clickers at 24h and 72h.")
-    print("-- Opens use first_opened_at. Clickers use newsletter_link_clicks.created_at,")
+    print("-- send, open and click ROWS at 24h and 72h: newsletter_metrics rows, not people.")
+    print("-- Opens use first_opened_at. Clicks use newsletter_link_clicks.created_at,")
     print("-- because the schema has no first_clicked_at. Confirmed from analytics-schema on 2026-12-16.")
     print(ages)
     print()

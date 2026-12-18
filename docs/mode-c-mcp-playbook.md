@@ -82,9 +82,11 @@ scope. None of them publish, schedule, or email.
 - `analytics-query`, with SQL from `automation/edition-snapshot.py <post-id>`.
   The script prints two statements and does not run them. The first is the
   lifetime row on `post_analytics_summary` (sends, unique opens, unique
-  clicks, views). The second is recipients, opens at 24h and 72h, and
-  clickers at 24h and 72h. Opens use `newsletter_metrics.first_opened_at`.
-  There is no `first_clicked_at`. Clickers use
+  clicks, views). The second is send rows, open rows at 24h and 72h, and
+  click rows at 24h and 72h. Each is a count of `newsletter_metrics` rows,
+  not distinct people: one person can have more than one row for an edition.
+  Opens use `newsletter_metrics.first_opened_at`.
+  There is no `first_clicked_at`. Clicks use
   `newsletter_link_clicks.created_at`, the row's first recorded click.
   Both statements were checked against `analytics-schema` on 2026-12-16.
   Do not add `subscribing_user_id`, `is_opened_code`, email, or wallet.
