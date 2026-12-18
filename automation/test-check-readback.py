@@ -144,6 +144,25 @@ bulleted["content"][3] = {"type": "bulletList", "content": [{"type": "listItem",
     paragraph(text("BetterCallZaal on behalf of the ZABAL Team"))]}]}
 expect("a signature saved as a bullet fails", run(DRAFT, post(json=bulleted)), 1, "signature was saved as a bullet")
 
+QUOTED = DRAFT.replace("One tap on a cover", "> Quoted line here.\n\nOne tap on a cover")
+quote_doc = document()
+quote_doc["content"].insert(2, {"type": "blockquote", "content": [paragraph(text("Quoted line here."))]})
+plain_doc = document()
+plain_doc["content"].insert(2, paragraph(text("Quoted line here.")))
+PLAIN = DRAFT.replace("One tap on a cover", "Quoted line here.\n\nOne tap on a cover")
+expect("R6 a quote saved as a blockquote passes", run(QUOTED, post(json=quote_doc)), 0, "All checks passed")
+expect("R6b a quote saved as a plain paragraph fails", run(QUOTED, post(json=plain_doc)), 1, "body paragraph 3")
+expect("R6b a plain paragraph saved as a blockquote fails", run(PLAIN, post(json=quote_doc)), 1, "body paragraph 3")
+MULTI = DRAFT.replace("One tap on a cover", "> First quoted line.\n> Second quoted line.\n>\n> Third.\n\nOne tap on a cover")
+multi_doc = document()
+multi_doc["content"].insert(2, {"type": "blockquote", "content": [
+    paragraph(text("First quoted line. Second quoted line.")), paragraph(text("Third."))]})
+expect("R6c a multi-line quote passes", run(MULTI, post(json=multi_doc)), 0, "All checks passed")
+stale_after = document()
+stale_after["content"].insert(2, {"type": "blockquote", "content": [paragraph(text("Quoted line here."))]})
+stale_after["content"][3] = paragraph(text("Yesterday's notes are still in the draft."))
+expect("R6d a stale paragraph after a quote fails at that paragraph", run(QUOTED, post(json=stale_after)), 1, "body paragraph 4")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")

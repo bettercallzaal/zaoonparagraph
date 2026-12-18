@@ -110,9 +110,16 @@ def blocks_from_markdown(text, require_zm):
     chunks = re.split(r"\n\s*\n", "\n".join(lines))
     blocks, hrefs = [], []
     for chunk in chunks:
-        raw = " ".join(part.strip() for part in chunk.splitlines() if part.strip())
-        if not raw:
+        lines_in = [part.strip() for part in chunk.splitlines() if part.strip()]
+        if not lines_in:
             continue
+        # A quote block ("> " on every line) reads back as one blockquote node, so it is
+        # compared as "> " plus its joined text, the same marker saved_blocks gives it.
+        if all(part.startswith(">") for part in lines_in):
+            inner = [re.sub(r"^>\s?", "", part) for part in lines_in]
+            raw = "> " + " ".join(part for part in inner if part.strip())
+        else:
+            raw = " ".join(lines_in)
         plain, found_hrefs = strip_links(raw)
         if plain:
             blocks.append(plain)
@@ -142,8 +149,8 @@ def saved_blocks(doc):
         walk(node)
         return norm("".join(parts))
 
-    # Headings and list items read back with the markdown marker the draft file uses
-    # ("## ", "- ", "1. "), so a file written with headings or a list can match.
+    # Headings, list items and quote blocks read back with the markdown marker the draft
+    # file uses ("## ", "- ", "1. ", "> "), so a file written with them can match.
     def take(node, marker=""):
         kind = node.get("type")
         if kind == "heading":
@@ -158,6 +165,14 @@ def saved_blocks(doc):
                 blocks.append(marker + text)
                 if marker:
                     LISTED.append(len(blocks) - 1)
+            return
+        if kind == "blockquote":
+            # Without this, the inner paragraphs read back as plain text, so a quote and a
+            # plain paragraph compared equal (false pass) and a correct quote failed.
+            parts = [block_text(child) for child in node.get("content") or [] if isinstance(child, dict)]
+            text = norm(" ".join(part for part in parts if part))
+            if text:
+                blocks.append("> " + text)
             return
         if kind in ("bulletList", "orderedList"):
             start = (node.get("attrs") or {}).get("start") or 1
