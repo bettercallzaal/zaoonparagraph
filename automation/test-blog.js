@@ -7,6 +7,7 @@ const editions = require(path.join(__dirname, "..", "api", "editions.js"));
 const b = require(path.join(__dirname, "..", "api", "_blog.js"));
 const sitemap = require(path.join(__dirname, "..", "api", "sitemap.js"));
 const robots = require(path.join(__dirname, "..", "api", "robots.js"));
+const number = require(path.join(__dirname, "..", "api", "number.js"));
 
 let fails = 0, n = 0;
 function check(name, got, want) {
@@ -161,6 +162,32 @@ const POST = {
   const buildPaths = (ignoreSh.match(/BUILD_PATHS=\(([\s\S]*?)\r?\n\)/) || [])[1] || "";
   check("a change to .vercelignore deploys (it is a build path)", /(^|\s)\.vercelignore(\s|$)/.test(buildPaths), true);
 
+  // Numbered editions: /1 is the first edition ever published, counted oldest first.
+  const P = (slug, t, extra) => Object.assign({ slug, publishedAt: String(t), publishOnline: true }, extra || {});
+  const PAGE1 = { items: [P("day-3", 3000), P("email-only", 2500, { publishOnline: false }), P("day-2", 2000)], pagination: { cursor: "c2", hasMore: true } };
+  const PAGE2 = { items: [P("day-1", 1000)], pagination: { hasMore: false } };
+  const numFetch = async (url) => ({ ok: true, status: 200, json: async () => (url.includes("cursor=c2") ? PAGE2 : PAGE1) });
+  r = fakeRes();
+  await number({ url: "/api/number?n=1" }, r, numFetch);
+  check("/1 redirects to the oldest edition", [r.statusCode, r.headers["location"]].join(" "), "302 https://blog.thezao.com/day-1");
+  r = fakeRes();
+  await number({ url: "/api/number?n=3" }, r, numFetch);
+  check("/3 skips the newsletter-only post", r.headers["location"], "https://blog.thezao.com/day-3");
+  r = fakeRes();
+  await number({ url: "/api/number?n=4" }, r, numFetch);
+  check("a number past the newest is 404", r.statusCode, 404);
+  for (const bad of ["0", "01", "abc", "123456"]) {
+    r = fakeRes();
+    await number({ url: "/api/number?n=" + bad }, r, async () => { throw new Error("must not fetch"); });
+    check("bad number " + bad + " is 404 without a fetch", r.statusCode, 404);
+  }
+  r = fakeRes();
+  await number({ url: "/api/number?n=1" }, r, async (url) => (url.includes("cursor=c2") ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => PAGE1 }));
+  check("a failed page is 502, never a wrong redirect", [r.statusCode, r.headers["cache-control"]].join(" "), "502 no-store");
+  const vj = JSON.parse(require("fs").readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
+  const srcs = vj.rewrites.map((x) => x.source);
+  check("the number rule comes before the slug rule", srcs.indexOf("/:n([0-9]+)") > -1 && srcs.indexOf("/:n([0-9]+)") < srcs.findIndex((x) => x.startsWith("/:slug")), true);
+
   if (process.env.LIVE === "1") {
     const d = await fetch("https://blog.thezao.com/drafts/2026-12-01-day-335.md", { redirect: "manual" });
     check("LIVE a committed draft is not served", d.status, 404);
@@ -178,6 +205,10 @@ const POST = {
     r = fakeRes();
     await editions({ url: "/api/editions" }, r);
     check("LIVE editions lists Day 313", r.body.includes("year-of-the-zabal-day-313"), true);
+    r = fakeRes();
+    await number({ url: "/api/number?n=1" }, r);
+    check("LIVE /1 redirects to an edition", r.statusCode, 302);
+    console.log("      /1 -> " + r.headers["location"]);
   }
 
   console.log("\n" + (n - fails) + " of " + n + " passed");

@@ -57,6 +57,25 @@ function listPosts(cursor, fetchImpl, limit) {
   return api("/publications/" + PUBLICATION_ID + "/posts?limit=" + (limit || 30) + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), fetchImpl);
 }
 
+// Every Web Article, oldest first. Walks the public list 100 at a time (the API's
+// maximum). MAX_PAGES stops a bad cursor from looping. Throws if a page fails, so a
+// caller never acts on a partial list.
+const MAX_PAGES = 50;
+async function allWebPosts(fetchImpl) {
+  const out = [];
+  let cursor = null;
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const data = (await listPosts(cursor, fetchImpl, 100)) || {};
+    for (const p of data.items || []) {
+      if (p && SLUG.test(p.slug || "") && p.publishOnline !== false) out.push(p);
+    }
+    const pg = data.pagination || {};
+    if (!pg.hasMore || !pg.cursor || pg.cursor === cursor) break;
+    cursor = pg.cursor;
+  }
+  return out.sort((a, b) => Number(a.publishedAt || 0) - Number(b.publishedAt || 0));
+}
+
 function day(ms) {
   const n = Number(ms);
   if (!n) return "";
@@ -184,4 +203,4 @@ function send(res, status, html, cache) {
   res.end(html);
 }
 
-module.exports = { SLUG, ORIGIN, clean, esc, getPost, listPosts, postPage, listPage, notFound, send };
+module.exports = { SLUG, ORIGIN, clean, esc, getPost, listPosts, allWebPosts, postPage, listPage, notFound, send };

@@ -25,6 +25,11 @@
       "destination": "/api/editions"
     },
     {
+      "source": "/:n([0-9]+)",
+      "has": [{ "type": "host", "value": "blog.thezao.com" }],
+      "destination": "/api/number?n=:n"
+    },
+    {
       "source": "/:slug([a-z0-9][a-z0-9-]*)",
       "has": [{ "type": "host", "value": "blog.thezao.com" }],
       "destination": "/api/post?slug=:slug"
