@@ -1,2 +1,19 @@
-# The desk is a local server, not a page for the public site.
-dashboard/
+# Vercel serves only what the site needs. Everything else stays on GitHub.
+#
+# Why: until this change Vercel uploaded the whole repo, so committed drafts,
+# research, records and agent notes were readable on the public blog domain.
+# Measured 20 Dec 2026: blog.thezao.com/drafts/2026-12-01-day-335.md,
+# /CLAUDE.md, /automation/post-ids.json and /wavewarz/README.md returned 200.
+# Previews are behind Vercel's login and were not affected.
+#
+# Served:
+#   index.html   the desk page on zaoonparagraph.vercel.app (reads live APIs only)
+#   api/         the blog.thezao.com functions
+#   vercel.json  routes and the ignore command
+#   scripts/     the ignore command itself (scripts/vercel-ignore.sh)
+# The local desk (dashboard/) stays out, as before.
+/*
+!/index.html
+!/api
+!/vercel.json
+!/scripts

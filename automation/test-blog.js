@@ -129,7 +129,37 @@ const POST = {
   check("robots allows all", r.body.includes("User-agent: *\nAllow: /\n"), true);
   check("robots names the sitemap", r.body.includes("Sitemap: https://blog.thezao.com/sitemap.xml"), true);
 
+  // What Vercel uploads: .vercelignore is an allowlist, so every top-level
+  // entry in the repo is served only if it is on the list. A new folder of
+  // drafts or research added later stays off the blog domain by default.
+  const fs = require("fs");
+  const root = path.join(__dirname, "..");
+  const rules = fs.readFileSync(path.join(root, ".vercelignore"), "utf8")
+    .split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
+  function served(top) {
+    let ignored = false;
+    for (const rule of rules) {
+      if (rule === "/*") ignored = true;
+      else if (rule === "!/" + top) ignored = false;
+      else if (rule.replace(/^\//, "").replace(/\/$/, "") === top) ignored = true;
+    }
+    return !ignored;
+  }
+  const ALLOWED = ["api", "index.html", "scripts", "vercel.json"];
+  const tops = fs.readdirSync(root).filter((t) => t !== ".git").sort();
+  check("vercelignore serves exactly the site files", tops.filter(served).join(","), ALLOWED.filter((t) => tops.includes(t)).join(","));
+  for (const t of ["drafts", "research", "published", "docs", "automation", "templates", "CLAUDE.md", "README.md", "wavewarz", "dashboard"]) {
+    check("vercelignore keeps " + t + " off the blog", served(t), false);
+  }
+  const ignoreSh = fs.readFileSync(path.join(root, "scripts", "vercel-ignore.sh"), "utf8");
+  const buildPaths = (ignoreSh.match(/BUILD_PATHS=\(([\s\S]*?)\r?\n\)/) || [])[1] || "";
+  check("a change to .vercelignore deploys (it is a build path)", /(^|\s)\.vercelignore(\s|$)/.test(buildPaths), true);
+
   if (process.env.LIVE === "1") {
+    const d = await fetch("https://blog.thezao.com/drafts/2026-12-01-day-335.md", { redirect: "manual" });
+    check("LIVE a committed draft is not served", d.status, 404);
+    const c = await fetch("https://blog.thezao.com/CLAUDE.md", { redirect: "manual" });
+    check("LIVE CLAUDE.md is not served", c.status, 404);
     r = fakeRes();
     await sitemap({ url: "/api/sitemap" }, r);
     check("LIVE sitemap is 200", r.statusCode, 200);
