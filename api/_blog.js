@@ -84,7 +84,9 @@ article figcaption{color:var(--muted);font-size:.85rem}
 article hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
 .cta{display:inline-block;margin:2rem 0 0;padding:.6rem 1rem;border:1px solid var(--fg);border-radius:6px;color:var(--fg);text-decoration:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9rem}
 .list{list-style:none;padding:0;margin:0}
-.list li{border-top:1px solid var(--line);padding:1rem 0}
+.list li{border-top:1px solid var(--line);padding:1rem 0;display:flex;gap:1rem;align-items:flex-start}
+.list .thumb{flex:0 0 120px;width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+.list .txt{min-width:0}
 .list a{text-decoration:none;font-weight:600}
 .list p{margin:.25rem 0 0;color:var(--muted);font-size:.95rem}
 .more{display:inline-block;margin-top:1.5rem;color:var(--muted)}
@@ -138,11 +140,19 @@ ${clean(post.staticHtml)}
   return shell({ title: post.title, description: post.subtitle, canonical, image: post.imageUrl, body });
 }
 
+// Each edition's cover as a small picture beside it in the list (Zaal, 20 Dec 2026:
+// "i cant even see previews anywhere on the blog.thezao page"). Only https images.
+function thumb(p) {
+  const u = String((p && p.imageUrl) || "");
+  if (!/^https:\/\//.test(u)) return "";
+  return `<a href="${ORIGIN}/${esc(p.slug)}" tabindex="-1" aria-hidden="true"><img class="thumb" src="${esc(u)}" alt="" loading="lazy" decoding="async"></a>`;
+}
+
 function listPage(data) {
   const items = (data && data.items) || [];
   const rows = items
     .filter((p) => p && p.slug && p.publishOnline !== false)
-    .map((p) => `<li><a href="${ORIGIN}/${esc(p.slug)}">${esc(p.title)}</a><p>${esc(day(p.publishedAt))}${p.subtitle ? " - " + esc(p.subtitle) : ""}</p></li>`)
+    .map((p) => `<li>${thumb(p)}<div class="txt"><a href="${ORIGIN}/${esc(p.slug)}">${esc(p.title)}</a><p>${esc(day(p.publishedAt))}${p.subtitle ? " - " + esc(p.subtitle) : ""}</p></div></li>`)
     .join("\n");
   const pg = (data && data.pagination) || {};
   const more = pg.hasMore && pg.cursor ? `<a class="more" href="${ORIGIN}/editions?cursor=${encodeURIComponent(pg.cursor)}">Older editions</a>` : "";

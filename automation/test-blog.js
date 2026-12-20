@@ -77,6 +77,12 @@ const POST = {
   check("editions hides newsletter-only posts", r.body.includes("/hidden"), false);
   check("editions has an older link", r.body.includes("/editions?cursor=abc123"), true);
   check("editions share card uses the newest cover", r.body.includes('property="og:image" content="https://storage.googleapis.com/papyrus_images/a.png"'), true);
+  check("editions shows each cover as a thumbnail", r.body.includes('<img class="thumb" src="https://storage.googleapis.com/papyrus_images/a.png"'), true);
+  r = fakeRes();
+  const NOIMG = { items: [Object.assign({}, POST, { imageUrl: "javascript:alert(1)" }), Object.assign({}, POST, { slug: "no-cover", imageUrl: null })] };
+  await editions({ url: "/api/editions" }, r, fakeFetch({ "/posts?limit=30": NOIMG }));
+  check("editions drops a non-https or missing cover", r.body.includes('class="thumb"'), false);
+  check("editions still lists a post with no cover", r.body.includes("/no-cover"), true);
 
   r = fakeRes();
   await editions({ url: "/api/editions?cursor=%3Cx%3E" }, r, fakeFetch({}));
