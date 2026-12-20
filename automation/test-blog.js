@@ -162,31 +162,61 @@ const POST = {
   const buildPaths = (ignoreSh.match(/BUILD_PATHS=\(([\s\S]*?)\r?\n\)/) || [])[1] || "";
   check("a change to .vercelignore deploys (it is a build path)", /(^|\s)\.vercelignore(\s|$)/.test(buildPaths), true);
 
-  // Numbered editions: /1 is the first edition ever published, counted oldest first.
-  const P = (slug, t, extra) => Object.assign({ slug, publishedAt: String(t), publishOnline: true }, extra || {});
-  const PAGE1 = { items: [P("day-3", 3000), P("email-only", 2500, { publishOnline: false }), P("day-2", 2000)], pagination: { cursor: "c2", hasMore: true } };
-  const PAGE2 = { items: [P("day-1", 1000)], pagination: { hasMore: false } };
-  const numFetch = async (url) => ({ ok: true, status: 200, json: async () => (url.includes("cursor=c2") ? PAGE2 : PAGE1) });
-  r = fakeRes();
-  await number({ url: "/api/number?n=1" }, r, numFetch);
-  check("/1 redirects to the oldest edition", [r.statusCode, r.headers["location"]].join(" "), "302 https://blog.thezao.com/day-1");
-  r = fakeRes();
-  await number({ url: "/api/number?n=3" }, r, numFetch);
-  check("/3 skips the newsletter-only post", r.headers["location"], "https://blog.thezao.com/day-3");
-  r = fakeRes();
-  await number({ url: "/api/number?n=4" }, r, numFetch);
-  check("a number past the newest is 404", r.statusCode, 404);
-  for (const bad of ["0", "01", "abc", "123456"]) {
-    r = fakeRes();
-    await number({ url: "/api/number?n=" + bad }, r, async () => { throw new Error("must not fetch"); });
-    check("bad number " + bad + " is 404 without a fetch", r.statusCode, 404);
-  }
-  r = fakeRes();
-  await number({ url: "/api/number?n=1" }, r, async (url) => (url.includes("cursor=c2") ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => PAGE1 }));
-  check("a failed page is 502, never a wrong redirect", [r.statusCode, r.headers["cache-control"]].join(" "), "502 no-store");
+  // Numbered editions: append-only ledger keyed by post id (api/_ledger.js).
+  const L = require(path.join(__dirname, "..", "api", "_ledger.js"));
+  const ET = (iso) => String(Date.parse(iso));
+  const P = (id, slug, iso) => ({ id, slug, publishedAt: ET(iso), publishOnline: true });
+  const live0 = [P("idA", "year-of-the-zao-day-353", "2025-12-19T20:00:00Z"), P("idB", "blog-post", "2026-01-05T20:00:00Z"), P("idC", "zm-day-353-x", "2026-12-20T20:00:00Z")];
+  let led = L.update({ next: 1, entries: [] }, live0, "2026-12-20").ledger;
+  check("seed numbers oldest first", led.entries.map((e) => e.n + e.id).join(","), "1idA,2idB,3idC");
+  // idB is deleted, idD is published: idC keeps 3, idD gets 4, 2 is retired.
+  const step = L.update(led, [live0[0], live0[2], P("idD", "zm-day-354-y", "2026-12-21T20:00:00Z")], "2026-12-21");
+  led = step.ledger;
+  check("a deletion shifts nothing", L.byNumber(led, 3).id, "idC");
+  check("a new post gets the next number, never the freed one", L.byNumber(led, 4).id + " next=" + led.next, "idD next=5");
+  check("the deleted post keeps its number, marked removed", L.byNumber(led, 2).removed, "2026-12-21");
+  // A renamed slug follows the id; the number does not move.
+  led = L.update(led, [live0[0], { ...live0[2], slug: "zm-day-353-renamed" }, P("idD", "zm-day-354-y", "2026-12-21T20:00:00Z")], "2026-12-21").ledger;
+  check("a renamed slug keeps its number", L.byNumber(led, 3).slug + " was " + L.byNumber(led, 3).oldSlugs.join(), "zm-day-353-renamed was zm-day-353-x");
+  let threw = false;
+  try { L.update(led, [], "2026-12-22"); } catch (e) { threw = true; }
+  check("an empty live list never marks the archive removed", threw, false); // 3 live entries is under the floor of 5
+  const big = { next: 51, entries: Array.from({ length: 50 }, (_, i) => ({ n: i + 1, id: "x" + i, slug: "s" + i, publishedAt: "1" })) };
+  threw = false;
+  try { L.update(big, [], "2026-12-22"); } catch (e) { threw = true; }
+  check("a partial live list is refused", threw, true);
+  check("year: Day 1 published 31 Dec belongs to next year", L.yearFor(ET("2026-12-31T23:00:00Z"), 1), 2027);
+  check("year: Day 365 published 1 Jan belongs to the year before", L.yearFor(ET("2026-01-01T20:00:00Z"), 365), 2025);
+  check("day from slug", [L.dayFromSlug("zm-day-353-ohnahji-creator-award"), L.dayFromSlug("year-of-the-zabal-day-74-1"), L.dayFromSlug("zaalblog2")].join(), "353,74,");
+
+  const go = async (q) => { r = fakeRes(); await number({ url: "/api/number?" + q }, r, led); return r; };
+  check("/1 redirects by the ledger", [(await go("n=1")).statusCode, r.headers["location"]].join(" "), "302 https://blog.thezao.com/year-of-the-zao-day-353");
+  check("/3 still goes to the same post after a deletion", (await go("n=3")).headers["location"], "https://blog.thezao.com/zm-day-353-renamed");
+  check("/2 (removed) is 410", (await go("n=2")).statusCode, 410);
+  check("a number not yet given is 404", (await go("n=5")).statusCode, 404);
+  for (const bad of ["0", "01", "abc", "123456"]) check("bad number " + bad + " is 404", (await go("n=" + bad)).statusCode, 404);
+  check("/2025/353 is the 2025 Day 353", (await go("y=2025&d=353")).headers["location"], "https://blog.thezao.com/year-of-the-zao-day-353");
+  check("/2026/353 is the 2026 Day 353", (await go("y=2026&d=353")).headers["location"], "https://blog.thezao.com/zm-day-353-renamed");
+  check("/2026/354 resolves", (await go("y=2026&d=354")).headers["location"], "https://blog.thezao.com/zm-day-354-y");
+  check("a day with no edition is 404", (await go("y=2026&d=1")).statusCode, 404);
+  for (const bad of ["y=1999&d=1", "y=2026&d=0", "y=2026&d=367", "y=2026&d=abc"]) check("bad day " + bad + " is 404", (await go(bad)).statusCode, 404);
+
+  // The committed ledger: addresses given on 20 Dec 2026 stay put.
+  const real = L.load();
+  check("ledger ids are unique", new Set(real.entries.map((e) => e.id)).size, real.entries.length);
+  check("ledger numbers are 1..n with no gaps or reuse", real.entries.every((e, i) => e.n === i + 1), true);
+  check("ledger next is past the last number", real.next > real.entries[real.entries.length - 1].n, true);
+  check("ledger /1 is the first post", L.byNumber(real, 1).id, "GEv17Dg5vFC4xcMKjMV8");
+  check("ledger /353 stays where the positional rule put it", L.byNumber(real, 353).slug, "year-of-the-zabal-day-126");
+  check("ledger /424 is Day 353 of 2026", L.byNumber(real, 424).slug, "zm-day-353-ohnahji-creator-award");
+  check("ledger /2025/353", L.byDay(real, 2025, 353).slug, "year-of-the-zao-day-353");
+  check("ledger /2026/353", L.byDay(real, 2026, 353).slug, "zm-day-353-ohnahji-creator-award");
+
   const vj = JSON.parse(require("fs").readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
   const srcs = vj.rewrites.map((x) => x.source);
-  check("the number rule comes before the slug rule", srcs.indexOf("/:n([0-9]+)") > -1 && srcs.indexOf("/:n([0-9]+)") < srcs.findIndex((x) => x.startsWith("/:slug")), true);
+  const slugAt = srcs.findIndex((x) => x.startsWith("/:slug"));
+  check("the number rule comes before the slug rule", srcs.indexOf("/:n([0-9]+)") > -1 && srcs.indexOf("/:n([0-9]+)") < slugAt, true);
+  check("the year/day rule exists and comes before the slug rule", srcs.indexOf("/:y(20[0-9]{2})/:d([0-9]{1,3})") > -1 && srcs.indexOf("/:y(20[0-9]{2})/:d([0-9]{1,3})") < slugAt, true);
 
   if (process.env.LIVE === "1") {
     const d = await fetch("https://blog.thezao.com/drafts/2026-12-01-day-335.md", { redirect: "manual" });
