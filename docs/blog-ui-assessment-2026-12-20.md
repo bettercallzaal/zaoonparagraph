@@ -35,50 +35,21 @@ How they were taken:
 
 ## Visual identity to recover
 
-From bettercallzaal/zao-brand, `visual/palette.md` and `visual/type.md`. This is the canon since 23 Jul 2026.
-
 - **Navy `#022449`** and **gold `#fec107`** come from the ZAO logo.
 - **Deep navy `#03182f`** is the page ground, with **light `#eaf0f8`** for body text.
 - Headings are gold on brand surfaces.
-- **Retired, do not use:**
-  - slate and cream `#141e27` / `#e0ddaa`;
-  - the old ZAOOS app navy and gold `#0a1628` / `#f5a623`;
-  - `#0A0A0A` / `#FFD700`.
 - **Type:**
-  - system-ui for now. Space Grotesk is proposed but held, so no web font is loaded until Zaal locks one.
-  - mono for data and meta.
-  - one scale: H1 about 3.5rem/800, H2 2rem/700, H3 1.25rem/700, body 1rem/1.6, eyebrow 0.75rem uppercase with 0.18em tracking.
+  - system-ui for now, with no web font;
+  - mono for data and meta;
+  - one scale: H1 about 3.5rem/800, H2 2rem/700, H3 1.25rem/700, body 1rem/1.6, eyebrow 0.75rem uppercase with 0.18em tracking;
   - a measure of about 65 characters.
-- **Logo:** `assets/brand/zao/` has `zao-logo-transparent-1000.png`, `zao-logo-512.png` and `zao-logo-400.png`. There is also a 10500 px master, which is too large to serve.
-- **Daily covers:** the ZABAL Daily Designs Canva covers ("Year of the ZABAL / ZABAL / Day N", red and gold on purple) already sit on every recent edition through Paragraph's `imageUrl`. They are the strongest reusable artwork the blog has, and the archive shows none of them.
+- **Daily covers:** the "Year of the ZABAL / ZABAL / Day N" covers already sit on every recent edition through Paragraph's `imageUrl`. They are the strongest reusable artwork the blog has, and the archive shows none of them.
 
 **The blog today uses none of this.** It is a neutral off-white page (`#faf9f6`) with a near-black dark mode, no logo and no gold. Nothing on it says The ZAO except the words.
 
-## Candy's Impeccable work and whether it applies
+## Design method
 
-What was found:
-- **WaveWarZ redesign (Candy Toy Box).** Candy's redesign is built on the "Impeccable WaveWarZ Rebrand System": rules, tokens, 32 custom icons, colorways, components, and a `DESIGN.md` called "Night Broadcast". It is described in her update 10 on bettercallzaal/zaal-candy#9 (13 Dec) and lives in `CandyToyBox/wavewarz-redesign-handoff`, `design-system/`, on its PR #1 branch. The WaveWarZ sites keep a `.impeccable/design.json` sidecar.
-- **ORD-2453 (Notion, 17 to 19 Dec).** This order assessed Impeccable (`pbakaus/impeccable`, Apache-2.0) for BCZ YapZ without installing it. It found:
-  - install writes project skills and can add hooks that run outside model approval;
-  - the signed-out CLI makes update and template fetches;
-  - a signed-in CLI can upload `DESIGN.md` and screenshots;
-  - its own `DESIGN.md` is a light paper theme that must not be copied onto a ZAO surface.
-- **ZAOOS doc 2744 (DJ ZAO front page).** Its default is not to install another design skill without Zaal's yes.
-
-Not found: a written recommendation from Candy about blog.thezao.com itself. I searched:
-- Notion;
-- the zaal-candy issues;
-- every branch of this repo;
-- the vault;
-- GitHub code search.
-
-UNCHECKED: if it exists elsewhere, such as a DM or a call, point me to it.
-
-Applicability:
-- **Adopt the method.** Write down the product (`PRODUCT.md`) and the design system (`DESIGN.md`) before restyling, then audit against them with P0 to P3 findings. That is how Candy's WaveWarZ system works.
-- **Do not adopt Impeccable's tokens or paper theme.** They are not The ZAO's.
-- **Do not adopt the WaveWarZ Night Broadcast system wholesale.** It is WaveWarZ's identity, not The ZAO's.
-- **Do not install Impeccable as part of this work.** An install is a settings and hooks change. If Zaal wants it, it is a separate order, project-scoped, with no hooks, signed out and telemetry off, as ORD-2453 sets out.
+Write down the product (`PRODUCT.md`) and the design system (`DESIGN.md`) before restyling, then audit against them with P0 to P3 findings. No new design tool is installed as part of this work.
 
 ## Assessment by area
 
@@ -130,7 +101,7 @@ An editorial home in the brand's own colours, built around the daily covers.
   - gold `#fec107` for the masthead, eyebrows, links and focus rings;
   - the brand type scale on system-ui, with mono for dates, day numbers and meta.
   - The light scheme keeps the brand: paper ground, navy text, gold as a rule colour only, because gold text fails contrast on paper.
-- **Masthead:** the ZAO logo (`zao-logo-400.png` from zao-brand, served from this repo), "The ZAO", and the line "Building in public, every day". Navigation: Editions · Year of the ZABAL · Creator Awards (once there are two) · Subscribe.
+- **Masthead:** the ZAO logo (a 400 px copy, served from this repo), "The ZAO", and the line "Building in public, every day". Navigation: Editions · Year of the ZABAL · Creator Awards (once there are two) · Subscribe.
 - **Archive:**
   - the newest edition leads with its full cover;
   - every other edition is a row with a small cover thumbnail, the eyebrow ("Year of the ZABAL · Day 348 · Dec 13"), a headline and the subtitle.
