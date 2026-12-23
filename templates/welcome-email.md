@@ -10,7 +10,7 @@ You have been reading the daily ZAO note for a few days. The easiest way to actu
 
 Every Monday at 6pm ET we meet in Discord in small groups. Each person shares what they did for the community that week. The group ranks the week's work together and records onchain Respect on Optimism.
 
-RSVP for the next call at https://luma.com/zao, or hit reply if you have any questions before joining.
+Join us on Discord at https://discord.thezao.com and check https://luma.com/zao for dates, or hit reply if you have any questions before joining.
 
 See you in the room,
 
