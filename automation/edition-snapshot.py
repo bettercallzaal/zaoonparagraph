@@ -6,8 +6,10 @@
 The post id is the Paragraph id (posts.firestore_id), the same id get-post
 returns. Pass each SELECT to the MCP tool analytics-query, or to
 automation/analytics.sh --sql. Do not add a semicolon, and do not add
-subscribing_user_id, is_opened_code, email, wallet, or any other
-subscriber column. The result of these two statements is counts only.
+is_opened_code, email, wallet, or any other subscriber column.
+subscribing_user_id appears only inside COUNT(DISTINCT ...), so that
+recipients, opens and clickers count people rather than metric rows. The
+result of these two statements is counts only.
 
 Columns were read from analytics-schema on 2026-12-16:
   opens at 24h and 72h use newsletter_metrics.first_opened_at against sent_at
@@ -30,6 +32,13 @@ FORBIDDEN = (
 )
 
 
+# One person can have more than one metric row for a post, so people are counted,
+# not rows. The id is only ever counted, never selected. A row with no user id
+# still counts once.
+PERSON = "COALESCE(m.subscribing_user_id, m.id::text)"
+COUNT_PEOPLE = "COUNT(DISTINCT " + PERSON + ")"
+
+
 def queries(post_id):
     if not ID_RE.fullmatch(post_id or ""):
         raise ValueError("post id must be 8 to 64 letters and digits, the Paragraph id")
@@ -44,16 +53,16 @@ def queries(post_id):
     )
     ages = (
         "SELECT "
-        "COUNT(*) FILTER (WHERE m.sent_at IS NOT NULL) AS recipients, "
-        "COUNT(*) FILTER (WHERE m.first_opened_at IS NOT NULL "
+        + COUNT_PEOPLE + " FILTER (WHERE m.sent_at IS NOT NULL) AS recipients, "
+        + COUNT_PEOPLE + " FILTER (WHERE m.first_opened_at IS NOT NULL "
         "AND m.first_opened_at <= m.sent_at + INTERVAL '24 hours') AS opens_24h, "
-        "COUNT(*) FILTER (WHERE m.first_opened_at IS NOT NULL "
+        + COUNT_PEOPLE + " FILTER (WHERE m.first_opened_at IS NOT NULL "
         "AND m.first_opened_at <= m.sent_at + INTERVAL '72 hours') AS opens_72h, "
-        "COUNT(DISTINCT m.id) FILTER (WHERE EXISTS ("
+        + COUNT_PEOPLE + " FILTER (WHERE EXISTS ("
         "SELECT 1 FROM newsletter_link_clicks c "
         "WHERE c.newsletter_metric_id = m.id "
         "AND c.created_at <= m.sent_at + INTERVAL '24 hours')) AS clickers_24h, "
-        "COUNT(DISTINCT m.id) FILTER (WHERE EXISTS ("
+        + COUNT_PEOPLE + " FILTER (WHERE EXISTS ("
         "SELECT 1 FROM newsletter_link_clicks c "
         "WHERE c.newsletter_metric_id = m.id "
         "AND c.created_at <= m.sent_at + INTERVAL '72 hours')) AS clickers_72h "
@@ -62,7 +71,7 @@ def queries(post_id):
         "WHERE p.firestore_id = %s" % quoted
     )
     for name in FORBIDDEN:
-        if name in lifetime or name in ages:
+        if name in lifetime or name in ages.replace(COUNT_PEOPLE, ""):
             raise RuntimeError("snapshot SQL named %s" % name)
     return lifetime, ages
 
@@ -82,7 +91,7 @@ def main(argv):
     print("-- lifetime, from post_analytics_summary. Not an age window.")
     print(lifetime)
     print()
-    print("-- recipients, opens and clickers at 24h and 72h.")
+    print("-- recipients, opens and clickers at 24h and 72h. Each counts people, not rows.")
     print("-- Opens use first_opened_at. Clickers use newsletter_link_clicks.created_at,")
     print("-- because the schema has no first_clicked_at. Confirmed from analytics-schema on 2026-12-16.")
     print(ages)

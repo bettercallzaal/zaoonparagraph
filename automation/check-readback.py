@@ -18,14 +18,21 @@ What a pass means:
   subtitle matches the draft's subtitle comment
   each paragraph from the zm line matches the saved Tiptap text, in order
   every markdown href in the draft is a link mark in that document
+  no link mark in that document is missing from the draft
+  the post id equals the draft's "paragraph-id:" header line, when the draft has one
 
 The json field may be an object or the string get-post actually returns.
-Markdown is used only when json is missing, and then embeds are not checked.
-Exit 0 all passed, 1 a check failed, 2 the check could not run.
+Markdown is used only when json is missing. Embeds are then not checked, so the
+result is never a pass.
+Exit 0 all passed, 1 a check failed, 2 the check could not run or part of the
+read-back is UNKNOWN.
 """
 import json, re, sys
 
 ZM = "zm"
+# Stands for "this block is a quote" on both sides. Not "> ", which a saved plain
+# paragraph can hold as literal text.
+QUOTE = "[quote] "
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 
 
@@ -79,6 +86,13 @@ def extract_subtitle(text):
     return ""
 
 
+def extract_field(text, name):
+    """A "name: value" line inside the draft's header comment, or ""."""
+    comments = "\n".join(re.findall(r"<!--(.*?)-->", text, re.S))
+    found = re.search(r"(?im)^[ \t]*" + re.escape(name) + r"[ \t]*:[ \t]*(\S+)[ \t]*$", comments)
+    return found.group(1).strip() if found else ""
+
+
 def extract_title(text):
     found = re.search(r"(?m)^# (.+)$", text)
     return found.group(1).strip() if found else ""
@@ -101,13 +115,19 @@ def blocks_from_markdown(text, require_zm):
     chunks = re.split(r"\n\s*\n", "\n".join(lines))
     blocks, hrefs = [], []
     for chunk in chunks:
-        raw = " ".join(part.strip() for part in chunk.splitlines() if part.strip())
-        if not raw:
+        parts = [part.strip() for part in chunk.splitlines() if part.strip()]
+        if not parts:
             continue
-        plain, found_hrefs = strip_links(raw)
-        if plain:
-            blocks.append(plain)
-            hrefs.extend(found_hrefs)
+        marker = ""
+        if parts[0].startswith(">"):
+            # One quote block per paragraph inside the quote; a bare ">" separates them.
+            marker = QUOTE
+            parts = [re.sub(r"^>[ \t]?", "", part).strip() for part in parts]
+        for raw in re.split(r"\n{2,}", "\n".join(parts)):
+            plain, found_hrefs = strip_links(raw)
+            if plain:
+                blocks.append(marker + plain)
+                hrefs.extend(found_hrefs)
     return blocks, hrefs
 
 
@@ -133,20 +153,46 @@ def saved_blocks(doc):
         walk(node)
         return norm("".join(parts))
 
-    def take(node):
+    # Headings and list items read back with the markdown marker the draft file uses
+    # ("## ", "- ", "1. "), so a file written with headings or a list can match.
+    def take(node, marker=""):
         kind = node.get("type")
-        if kind in ("paragraph", "heading"):
+        if kind == "heading":
             text = block_text(node)
             if text:
-                blocks.append(text)
+                level = (node.get("attrs") or {}).get("level") or 2
+                blocks.append(marker + "#" * int(level) + " " + text)
+            return
+        if kind == "paragraph":
+            text = block_text(node)
+            if text:
+                blocks.append(marker + text)
+                if marker.replace(QUOTE, ""):
+                    LISTED.append(len(blocks) - 1)
+            return
+        if kind in ("bulletList", "orderedList"):
+            start = (node.get("attrs") or {}).get("start") or 1
+            for n, item in enumerate(node.get("content") or []):
+                if isinstance(item, dict):
+                    mark = "- " if kind == "bulletList" else "%d. " % (int(start) + n)
+                    for child in item.get("content") or []:
+                        if isinstance(child, dict):
+                            take(child, marker + mark)
+            return
+        if kind == "blockquote":
+            for child in node.get("content") or []:
+                if isinstance(child, dict):
+                    take(child, marker + QUOTE)
             return
         for child in node.get("content") or []:
             if isinstance(child, dict):
-                take(child)
+                take(child, marker)
 
+    LISTED = []
     for node in doc.get("content") or []:
         if isinstance(node, dict):
             take(node)
+    saved_blocks.listed = LISTED
     return blocks, hrefs
 
 
@@ -179,7 +225,7 @@ def saved_body(post):
 
 
 def check(draft_text, post, expect="draft"):
-    fails = []
+    fails, unknown = [], []
 
     def line(ok, text):
         print("%s  %s" % ("PASS" if ok else "FAIL", text))
@@ -211,8 +257,15 @@ def check(draft_text, post, expect="draft"):
     line(saved_subtitle == subtitle, "subtitle matches the draft comment" if saved_subtitle == subtitle
          else "subtitle is %r, draft comment is %r" % (clip(saved_subtitle), clip(subtitle)))
     if source == "markdown":
-        print("UNKNOWN  no json on the read-back, so embeds and buttons were not compared")
+        unknown.append("no json on the read-back, so embeds and buttons were not compared")
+        print("UNKNOWN  " + unknown[-1])
 
+    listed = getattr(saved_blocks, "listed", []) if source == "json" else []
+    signed = [i for i, block in enumerate(got) if block.startswith("- BetterCallZaal")]
+    if signed:
+        as_list = signed[-1] in listed
+        line(not as_list, "signature is a plain paragraph" if not as_list
+             else "signature was saved as a bullet list item, not a paragraph")
     if want == got:
         line(True, "body: %d paragraph(s) match the %s" % (len(want), source))
     else:
@@ -229,7 +282,17 @@ def check(draft_text, post, expect="draft"):
     else:
         detail = "" if not missing else ": missing " + ", ".join(missing)
         line(not missing, "links: %d href(s) from the draft are in the saved document%s" % (len(want_hrefs), detail))
-    return fails
+    # The other direction: a link in the saved document that the approved file does not
+    # carry, such as one left over from an earlier save or added in the app.
+    extra = sorted(set(href for href in got_hrefs if href not in want_hrefs))
+    line(not extra, "links: no saved href is missing from the draft" if not extra
+         else "links: saved document has href(s) the draft does not: " + ", ".join(extra))
+    want_id = extract_field(draft_text, "paragraph-id")
+    if want_id:
+        saved_id = (post.get("id") or "").strip()
+        line(saved_id == want_id, "post id matches the draft's paragraph-id" if saved_id == want_id
+             else "post id is %r, the draft's paragraph-id is %r: wrong edition" % (saved_id, want_id))
+    return fails, unknown
 
 
 def main(argv):
@@ -257,12 +320,15 @@ def main(argv):
         cannot("the read-back is not JSON: %s" % exc)
     try:
         post = load_post(payload)
-        fails = check(draft, post, expect)
+        fails, unknown = check(draft, post, expect)
     except CannotRun as exc:
         cannot(str(exc))
     if fails:
         print("\nFAILED: %d check(s). Nothing was written. Read get-post again and update the same draft." % len(fails))
         return 1
+    if unknown:
+        print("\nNOT VERIFIED: nothing failed, but part of the read-back is UNKNOWN. This is not a pass.")
+        return 2
     print("\nAll checks passed. The saved draft matches this file.")
     return 0
 

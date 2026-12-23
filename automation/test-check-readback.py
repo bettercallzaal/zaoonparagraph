@@ -107,6 +107,58 @@ extra = document()
 extra["content"].append(paragraph(text("And a paragraph from the previous save.")))
 expect("an extra saved paragraph fails", run(DRAFT, post(json=extra)), 1, "saved json has 5")
 
+added = document()
+added["content"][2] = paragraph(
+    text("One tap on a cover now starts the song. See "),
+    text("Sparkz", "https://trysparkz.com"),
+    text(" and "),
+    text("this", "https://example.com/old-save"),
+    text("."),
+)
+added_draft = DRAFT.replace("[Sparkz](https://trysparkz.com).", "[Sparkz](https://trysparkz.com) and this.")
+expect("an extra saved link fails", run(added_draft, post(json=added)), 1, "the draft does not: https://example.com/old-save")
+
+IDDRAFT = DRAFT.replace("subtitle: One tap to listen.", "subtitle: One tap to listen.\nparagraph-id: madeupid00")
+expect("a matching paragraph-id passes", run(IDDRAFT, post()), 0, "post id matches")
+expect("a wrong edition id fails", run(IDDRAFT, post(id="otherpost99")), 1, "wrong edition")
+
+escaped = DRAFT.replace("- BetterCallZaal", "\\- BetterCallZaal").replace("starts the song.", "starts   the\nsong.")
+expect("escaped bullet and wrapped whitespace still pass", run(escaped, post()), 0, "All checks passed")
+
+shaped = DRAFT.replace("One tap on a cover", "## What changed\n\n- One tap on a cover")
+shaped_doc = document()
+shaped_doc["content"][2:3] = [
+    {"type": "heading", "attrs": {"level": 2}, "content": [text("What changed")]},
+    {"type": "bulletList", "content": [{"type": "listItem", "content": [paragraph(
+        text("One tap on a cover now starts the song. See "),
+        text("Sparkz", "https://trysparkz.com"),
+        text("."),
+    )]}]},
+]
+expect("a heading and a bullet list in both pass", run(shaped, post(json=shaped_doc)), 0, "All checks passed")
+flat = document()
+flat["content"][2:3] = [paragraph(text("What changed")), document()["content"][2]]
+expect("a heading saved as a plain paragraph fails", run(shaped, post(json=flat)), 1, "body paragraph")
+bulleted = document()
+bulleted["content"][3] = {"type": "bulletList", "content": [{"type": "listItem", "content": [
+    paragraph(text("BetterCallZaal on behalf of the ZABAL Team"))]}]}
+expect("a signature saved as a bullet fails", run(DRAFT, post(json=bulleted)), 1, "signature was saved as a bullet")
+
+quoted = DRAFT.replace("One tap on a cover", "> One tap on a cover")
+quote_doc = document()
+quote_doc["content"][2] = {"type": "blockquote", "content": [document()["content"][2]]}
+expect("a quote in both passes", run(quoted, post(json=quote_doc)), 0, "All checks passed")
+expect("plain text saved as a quote fails", run(DRAFT, post(json=quote_doc)), 1, "body paragraph")
+expect("a quote saved as plain text fails", run(quoted, post()), 1, "body paragraph")
+literal = document()
+literal["content"][2]["content"][0] = text("> One tap on a cover now starts the song. See ")
+expect("a quote saved as literal > text fails", run(quoted, post(json=literal)), 1, "body paragraph")
+two = DRAFT.replace("One tap on a cover", "> First line\n> wrapped.\n>\n> One tap on a cover")
+two_doc = document()
+two_doc["content"][2:3] = [{"type": "blockquote", "content": [
+    paragraph(text("First line wrapped.")), document()["content"][2]]}]
+expect("a two-paragraph quote passes", run(two, post(json=two_doc)), 0, "All checks passed")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")

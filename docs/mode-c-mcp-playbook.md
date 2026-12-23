@@ -65,9 +65,10 @@ A pass means the saved post is still a draft, `scheduledAt` is unset,
 `sendNewsletter` is not true, and the title, subtitle, paragraphs and hrefs
 match the file. Paragraphs are read from the Tiptap `json` (a string or an
 object; `get-post` returns a string). Markdown is the fallback only when
-`json` is missing, and then the script says embeds were not compared. Exit 1
-names the first paragraph that still differs, which is the old-text failure.
-Exit 2 means the check could not run. Nothing in the script writes.
+`json` is missing, and then the script says embeds were not compared and does
+not pass. Exit 1 names the first paragraph that still differs, which is the
+old-text failure. Exit 2 means the check could not run, or part of the
+read-back is UNKNOWN. Nothing in the script writes.
 
 `--expect published` is only for a post Zaal has already published. The save
 of a draft uses the default.
@@ -87,7 +88,9 @@ scope. None of them publish, schedule, or email.
   There is no `first_clicked_at`. Clickers use
   `newsletter_link_clicks.created_at`, the row's first recorded click.
   Both statements were checked against `analytics-schema` on 2026-12-16.
-  Do not add `subscribing_user_id`, `is_opened_code`, email, or wallet.
+  Recipients, opens and clickers count people: `subscribing_user_id` is used
+  only inside `COUNT(DISTINCT ...)`. Do not select it, and do not add
+  `is_opened_code`, email, or wallet.
   The post id is `posts.firestore_id`, not the numeric `posts.id`.
 - `analytics-search-ai` for search and AI visits. That report is not in the
   SQL schema. Use `period` `weekly` or `all`, and read `topContent` for the
