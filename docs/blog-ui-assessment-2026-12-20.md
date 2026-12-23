@@ -43,7 +43,7 @@ How they were taken:
   - mono for data and meta;
   - one scale: H1 about 3.5rem/800, H2 2rem/700, H3 1.25rem/700, body 1rem/1.6, eyebrow 0.75rem uppercase with 0.18em tracking;
   - a measure of about 65 characters.
-- **Daily covers:** the "Year of the ZABAL / ZABAL / Day N" covers already sit on every recent edition through Paragraph's `imageUrl`. They are the strongest reusable artwork the blog has, and the archive shows none of them.
+- **Daily covers:** the "Year of the ZABAL / ZABAL / Day N" covers already sit on most recent editions through Paragraph's `imageUrl`. They are the strongest reusable artwork the blog has, and the archive shows none of them.
 
 **The blog today uses none of this.** It is a neutral off-white page (`#faf9f6`) with a near-black dark mode, no logo and no gold. Nothing on it says The ZAO except the words.
 
@@ -69,7 +69,7 @@ Write down the product (`PRODUCT.md`) and the design system (`DESIGN.md`) before
 | Creator Awards | No home. Day 353 is the first award. A `/awards` page needs only a list, and should wait until there are at least two. | P3 now | n/a |
 | Year of the ZABAL | No series page or progress indicator, such as "Day 352 of 365". | P3 | n/a |
 | Historical editions | All 423 are reachable and the sitemap is complete. Older series (Year of the ZAO, ZTalent) are not labelled as such. | P3 | Sitemap count |
-| Article page | The cover image has `alt=""`, though Paragraph supplies `imageAlt` ("Year of the ZABAL, Day 353"), so the alt is thrown away. | P2 | Read, `postPage()`; observed `alt=""` |
+| Article page | The cover image has `alt=""`, though Paragraph supplies `imageAlt` ("Year of the ZABAL, Day 340"), so the alt is thrown away. | P2 | Read, `postPage()`; observed `alt=""` |
 | Author | No byline. Every edition is signed in the body ("- BetterCallZaal on behalf of the ZABAL Team"), but the page carries no author markup. | P3 | Observed |
 | Reading | Body at 18px/1.65 in a 680px column reads well. The cover renders below the meta line, so on a phone the first screen is title plus cover. Good. | OK | Observed, day352-390 |
 | Mobile | No overflow at a true 390 px. The header wraps cleanly. | OK | Observed |
