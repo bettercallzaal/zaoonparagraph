@@ -19,6 +19,9 @@ What a pass means:
   each paragraph from the zm line matches the saved Tiptap text, in order
   every markdown href in the draft is a link mark in that document
   no link mark in that document is missing from the draft
+  each paragraph has the same links, on the same words, pointing the same way
+  the document holds no other node or mark (image, divider, button, video, code
+  block, line break, bold), because the script cannot compare those
   the post id equals the draft's "paragraph-id:" header line, when the draft has one
 
 The json field may be an object or the string get-post actually returns.
@@ -56,16 +59,50 @@ def norm(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+def flatten(pairs):
+    """(character, href) pairs to text with collapsed whitespace, plus its link spans.
+
+    A span is (start, end, href) in that text, so two links that swap targets, or
+    one of two links to the same address going missing, changes the spans.
+    """
+    chars, targets = [], []
+    gap = False
+    for char, href in pairs:
+        if char.isspace():
+            gap = bool(chars)
+            continue
+        if gap:
+            chars.append(" ")
+            targets.append(href if targets[-1] == href else None)
+            gap = False
+        chars.append(char)
+        targets.append(href)
+    spans = []
+    for i, href in enumerate(targets):
+        if not href:
+            continue
+        if spans and spans[-1][1] == i and spans[-1][2] == href:
+            spans[-1] = (spans[-1][0], i + 1, href)
+        else:
+            spans.append((i, i + 1, href))
+    return "".join(chars), spans
+
+
+def shift(spans, by):
+    return tuple((start + by, end + by, href) for start, end, href in spans)
+
+
 def strip_links(text):
-    hrefs = []
-
-    def repl(match):
+    text = re.sub(r"(?m)^\\- ", "- ", text)
+    pairs, hrefs, at = [], [], 0
+    for match in LINK.finditer(text):
+        pairs.extend((char, None) for char in text[at:match.start()])
+        pairs.extend((char, match.group(2)) for char in match.group(1))
         hrefs.append(match.group(2))
-        return match.group(1)
-
-    plain = LINK.sub(repl, text)
-    plain = re.sub(r"(?m)^\\- ", "- ", plain)
-    return norm(plain), hrefs
+        at = match.end()
+    pairs.extend((char, None) for char in text[at:])
+    plain, spans = flatten(pairs)
+    return plain, hrefs, spans
 
 
 def extract_subtitle(text):
@@ -113,7 +150,7 @@ def blocks_from_markdown(text, require_zm):
     if found:
         lines = lines[start:]
     chunks = re.split(r"\n\s*\n", "\n".join(lines))
-    blocks, hrefs = [], []
+    blocks, hrefs, links = [], [], []
     for chunk in chunks:
         parts = [part.strip() for part in chunk.splitlines() if part.strip()]
         if not parts:
@@ -124,49 +161,65 @@ def blocks_from_markdown(text, require_zm):
             marker = QUOTE
             parts = [re.sub(r"^>[ \t]?", "", part).strip() for part in parts]
         for raw in re.split(r"\n{2,}", "\n".join(parts)):
-            plain, found_hrefs = strip_links(raw)
+            plain, found_hrefs, spans = strip_links(raw)
             if plain:
                 blocks.append(marker + plain)
                 hrefs.extend(found_hrefs)
-    return blocks, hrefs
+                links.append(shift(spans, len(marker)))
+    return blocks, hrefs, links
 
 
 def saved_blocks(doc):
-    blocks, hrefs = [], []
+    blocks, hrefs, links = [], [], []
+    # Anything the comparison cannot express: an image, divider, button, video,
+    # code block, line break or bold. The draft side cannot produce these, so
+    # each one found is a failure instead of something skipped.
+    unsupported = []
 
     def block_text(node):
-        parts = []
+        pairs = []
 
         def walk(item):
             if not isinstance(item, dict):
                 return
-            if item.get("type") == "text":
-                parts.append(item.get("text") or "")
+            kind = item.get("type")
+            if kind != "text":
+                unsupported.append("a %s node" % kind)
+            else:
+                target = None
                 for mark in item.get("marks") or []:
-                    if isinstance(mark, dict) and mark.get("type") == "link":
-                        href = (mark.get("attrs") or {}).get("href")
-                        if href:
-                            hrefs.append(href)
+                    name = mark.get("type") if isinstance(mark, dict) else mark
+                    href = (mark.get("attrs") or {}).get("href") if name == "link" else None
+                    if href:
+                        target = href
+                        hrefs.append(href)
+                    else:
+                        unsupported.append("a %s mark on %r" % (name, clip(item.get("text"))))
+                pairs.extend((char, target) for char in item.get("text") or "")
             for child in item.get("content") or []:
                 walk(child)
 
-        walk(node)
-        return norm("".join(parts))
+        for child in node.get("content") or []:
+            walk(child)
+        return flatten(pairs)
+
+    def add(prefix, node):
+        text, spans = block_text(node)
+        if text:
+            blocks.append(prefix + text)
+            links.append(shift(spans, len(prefix)))
+        return text
 
     # Headings and list items read back with the markdown marker the draft file uses
     # ("## ", "- ", "1. "), so a file written with headings or a list can match.
     def take(node, marker=""):
         kind = node.get("type")
         if kind == "heading":
-            text = block_text(node)
-            if text:
-                level = (node.get("attrs") or {}).get("level") or 2
-                blocks.append(marker + "#" * int(level) + " " + text)
+            level = (node.get("attrs") or {}).get("level") or 2
+            add(marker + "#" * int(level) + " ", node)
             return
         if kind == "paragraph":
-            text = block_text(node)
-            if text:
-                blocks.append(marker + text)
+            if add(marker, node):
                 if marker.replace(QUOTE, ""):
                     LISTED.append(len(blocks) - 1)
             return
@@ -175,6 +228,8 @@ def saved_blocks(doc):
             for n, item in enumerate(node.get("content") or []):
                 if isinstance(item, dict):
                     mark = "- " if kind == "bulletList" else "%d. " % (int(start) + n)
+                    if item.get("type") != "listItem":
+                        unsupported.append("a %s node" % item.get("type"))
                     for child in item.get("content") or []:
                         if isinstance(child, dict):
                             take(child, marker + mark)
@@ -184,6 +239,7 @@ def saved_blocks(doc):
                 if isinstance(child, dict):
                     take(child, marker + QUOTE)
             return
+        unsupported.append("a %s node" % kind)
         for child in node.get("content") or []:
             if isinstance(child, dict):
                 take(child, marker)
@@ -193,7 +249,7 @@ def saved_blocks(doc):
         if isinstance(node, dict):
             take(node)
     saved_blocks.listed = LISTED
-    return blocks, hrefs
+    return blocks, hrefs, links, unsupported
 
 
 def load_post(data):
@@ -215,13 +271,16 @@ def load_post(data):
 def saved_body(post):
     document = post.get("json")
     if isinstance(document, dict):
-        blocks, hrefs = saved_blocks(document)
-        return blocks, hrefs, "json"
+        return saved_blocks(document) + ("json",)
     markdown = post.get("markdown") or ""
     if markdown.strip():
-        blocks, hrefs = blocks_from_markdown(markdown, require_zm=False)
-        return blocks, hrefs, "markdown"
+        blocks, hrefs, links = blocks_from_markdown(markdown, require_zm=False)
+        return blocks, hrefs, links, [], "markdown"
     raise CannotRun("the read-back has no json and no markdown")
+
+
+def anchors(block, spans):
+    return ", ".join("[%s](%s)" % (block[start:end], href) for start, end, href in spans) or "(none)"
 
 
 def check(draft_text, post, expect="draft"):
@@ -238,10 +297,10 @@ def check(draft_text, post, expect="draft"):
     subtitle = extract_subtitle(draft_text)
     if not subtitle:
         raise CannotRun("the draft has no subtitle comment, so the subtitle cannot be checked")
-    want, want_hrefs = blocks_from_markdown(draft_text, require_zm=True)
+    want, want_hrefs, want_links = blocks_from_markdown(draft_text, require_zm=True)
     if not want:
         raise CannotRun("the draft body is empty")
-    got, got_hrefs, source = saved_body(post)
+    got, got_hrefs, got_links, unsupported, source = saved_body(post)
 
     status = post.get("status")
     line(status == expect, "status is %s, expected %s" % (status, expect))
@@ -266,8 +325,14 @@ def check(draft_text, post, expect="draft"):
         as_list = signed[-1] in listed
         line(not as_list, "signature is a plain paragraph" if not as_list
              else "signature was saved as a bullet list item, not a paragraph")
+    for found in unsupported:
+        line(False, "saved document has %s, which this script cannot compare" % found)
     if want == got:
         line(True, "body: %d paragraph(s) match the %s" % (len(want), source))
+        for i, (left, right) in enumerate(zip(want_links, got_links)):
+            if left != right:
+                line(False, "body paragraph %d links: draft %s saved %s"
+                     % (i + 1, anchors(want[i], left), anchors(got[i], right)))
     else:
         line(False, "body: draft has %d paragraph(s), saved %s has %d" % (len(want), source, len(got)))
         for i in range(max(len(want), len(got))):

@@ -159,6 +159,42 @@ two_doc["content"][2:3] = [{"type": "blockquote", "content": [
     paragraph(text("First line wrapped.")), document()["content"][2]]}]
 expect("a two-paragraph quote passes", run(two, post(json=two_doc)), 0, "All checks passed")
 
+def linked(*nodes):
+    doc = document()
+    doc["content"][2] = paragraph(*nodes)
+    return doc
+
+
+TWO = DRAFT.replace("See [Sparkz](https://trysparkz.com).", "See [one](https://a.example) and [two](https://b.example).")
+SEE = "One tap on a cover now starts the song. See "
+good_two = linked(text(SEE), text("one", "https://a.example"), text(" and "), text("two", "https://b.example"), text("."))
+expect("two links in place pass", run(TWO, post(json=good_two)), 0, "All checks passed")
+swapped = linked(text(SEE), text("one", "https://b.example"), text(" and "), text("two", "https://a.example"), text("."))
+expect("two links with swapped targets fail", run(TWO, post(json=swapped)), 1, "body paragraph 3 links")
+SAME = TWO.replace("https://b.example", "https://a.example")
+one_gone = linked(text(SEE), text("one", "https://a.example"), text(" and two."))
+expect("one of two links to the same address gone fails", run(SAME, post(json=one_gone)), 1, "body paragraph 3 links")
+
+for label, node in (
+    ("image", {"type": "image", "attrs": {"src": "https://a.example/x.png"}}),
+    ("horizontalRule", {"type": "horizontalRule"}),
+    ("button", {"type": "button", "attrs": {"href": "https://a.example"}}),
+    ("video", {"type": "youtube", "attrs": {"src": "https://a.example/v"}}),
+    ("code block", {"type": "codeBlock", "content": [text("rm")]}),
+):
+    more = document()
+    more["content"].insert(2, node)
+    expect("an extra %s fails" % label, run(DRAFT, post(json=more)), 1, "%s node" % node["type"])
+inline = document()
+inline["content"][2]["content"].append({"type": "image", "attrs": {"src": "https://a.example/x.png"}})
+expect("an image inside a paragraph fails", run(DRAFT, post(json=inline)), 1, "image node")
+bold = document()
+bold["content"][1]["content"][0]["marks"] = [{"type": "bold"}]
+expect("added bold fails", run(DRAFT, post(json=bold)), 1, "bold mark")
+
+md = "zm\n\n" + DRAFT.split("zm\n\n", 1)[1]
+expect("a markdown-only read-back is not a pass", run(DRAFT, post(json=None, markdown=md)), 2, "NOT VERIFIED")
+
 expect("a draft with no zm cannot run", run("# Title\n\n<!-- subtitle: news -->\n\nhello\n", post()), 2, "no zm opener")
 expect("a JSON value that is not a post cannot run", run(DRAFT, "not-json"), 2, "not a JSON object")
 expect("usage", subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True), 2, "usage")

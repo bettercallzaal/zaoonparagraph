@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test-edition-snapshot.py - the SQL is counts only, and it is not executed."""
-import os, subprocess, sys
+import os, re, sqlite3, subprocess, sys
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "edition-snapshot.py")
 PID = "gzTAyN6mQ2tLvSPRHgcm"
@@ -33,6 +33,35 @@ if counted != 5 or "COUNT(*)" in good.stdout:
     FAILS.append("age columns count people")
 good.stdout = good.stdout.replace(PEOPLE, "")
 expect("no subscriber column outside the counts, and no semicolon", good, 0, absent=FORBIDDEN)
+# Run the age SELECT on SQLite, with the three Postgres-only spellings swapped out.
+def ages(rows, pid=PID):
+    sql = next(l for l in run(PID).stdout.splitlines() if l.startswith("SELECT NULLIF"))
+    sql = sql.replace("m.id::text", "CAST(m.id AS TEXT)")
+    sql = re.sub(r"m\.sent_at \+ INTERVAL '(\d+) hours'", r"datetime(m.sent_at, '+\1 hours')", sql)
+    sql = re.sub(r"MAX\(m\.sent_at\) \+ INTERVAL '(\d+) hours'", r"datetime(MAX(m.sent_at), '+\1 hours')", sql)
+    sql = sql.replace("NOW()", "datetime('now')")
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE posts (id, firestore_id)")
+    db.execute("CREATE TABLE newsletter_metrics (id, post_id, subscribing_user_id, sent_at, first_opened_at)")
+    db.execute("CREATE TABLE newsletter_link_clicks (newsletter_metric_id, created_at)")
+    db.execute("INSERT INTO posts VALUES (1, ?)", (pid,))
+    for n, hours_ago in enumerate(rows):
+        db.execute("INSERT INTO newsletter_metrics VALUES (?, 1, ?, datetime('now', ?), NULL)",
+                   (n, "u%d" % n, "-%d hours" % hours_ago))
+    return db.execute(sql).fetchone()
+
+
+for label, got, want in (
+    ("a post id that is not found is unknown, not 0", ages([100], "otherpost99"), (None,) * 5),
+    ("a post with no sends is unknown", ages([]), (None,) * 5),
+    ("1 hour after sending, neither window is filled", ages([1]), (1, None, None, None, None)),
+    ("30 hours after, only the 24h window is filled", ages([30]), (1, 0, None, 0, None)),
+    ("100 hours after, both windows are real zeros", ages([100]), (1, 0, 0, 0, 0)),
+):
+    print("%s  %s: %s" % ("PASS" if got == want else "FAIL", label, got))
+    if got != want:
+        FAILS.append(label)
+
 expect("the id is bound as firestore_id", good, 0, "firestore_id = '%s'" % PID)
 expect("a quote in the id is refused", run("abc'; DROP"), 2, "CANNOT RUN")
 expect("a short id is refused", run("abc"), 2, "CANNOT RUN")

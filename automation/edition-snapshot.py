@@ -39,6 +39,17 @@ PERSON = "COALESCE(m.subscribing_user_id, m.id::text)"
 COUNT_PEOPLE = "COUNT(DISTINCT " + PERSON + ")"
 
 
+def after(hours, count):
+    """The count, or NULL (unknown) until the window is over for every send.
+
+    With no rows, or nothing sent, MAX(m.sent_at) is NULL and so is the result,
+    so a wrong post id or an unsent post does not read as 0.
+    """
+    return (
+        "CASE WHEN MAX(m.sent_at) + INTERVAL '%d hours' <= NOW() THEN %s END" % (hours, count)
+    )
+
+
 def queries(post_id):
     if not ID_RE.fullmatch(post_id or ""):
         raise ValueError("post id must be 8 to 64 letters and digits, the Paragraph id")
@@ -51,21 +62,23 @@ def queries(post_id):
         "JOIN posts p ON p.id = s.post_id "
         "WHERE p.firestore_id = %s" % quoted
     )
+    opened = (
+        COUNT_PEOPLE + " FILTER (WHERE m.first_opened_at IS NOT NULL "
+        "AND m.first_opened_at <= m.sent_at + INTERVAL '%d hours')"
+    )
+    clicked = (
+        COUNT_PEOPLE + " FILTER (WHERE EXISTS ("
+        "SELECT 1 FROM newsletter_link_clicks c "
+        "WHERE c.newsletter_metric_id = m.id "
+        "AND c.created_at <= m.sent_at + INTERVAL '%d hours'))"
+    )
     ages = (
         "SELECT "
-        + COUNT_PEOPLE + " FILTER (WHERE m.sent_at IS NOT NULL) AS recipients, "
-        + COUNT_PEOPLE + " FILTER (WHERE m.first_opened_at IS NOT NULL "
-        "AND m.first_opened_at <= m.sent_at + INTERVAL '24 hours') AS opens_24h, "
-        + COUNT_PEOPLE + " FILTER (WHERE m.first_opened_at IS NOT NULL "
-        "AND m.first_opened_at <= m.sent_at + INTERVAL '72 hours') AS opens_72h, "
-        + COUNT_PEOPLE + " FILTER (WHERE EXISTS ("
-        "SELECT 1 FROM newsletter_link_clicks c "
-        "WHERE c.newsletter_metric_id = m.id "
-        "AND c.created_at <= m.sent_at + INTERVAL '24 hours')) AS clickers_24h, "
-        + COUNT_PEOPLE + " FILTER (WHERE EXISTS ("
-        "SELECT 1 FROM newsletter_link_clicks c "
-        "WHERE c.newsletter_metric_id = m.id "
-        "AND c.created_at <= m.sent_at + INTERVAL '72 hours')) AS clickers_72h "
+        "NULLIF(" + COUNT_PEOPLE + " FILTER (WHERE m.sent_at IS NOT NULL), 0) AS recipients, "
+        + after(24, opened % 24) + " AS opens_24h, "
+        + after(72, opened % 72) + " AS opens_72h, "
+        + after(24, clicked % 24) + " AS clickers_24h, "
+        + after(72, clicked % 72) + " AS clickers_72h "
         "FROM newsletter_metrics m "
         "JOIN posts p ON p.id = m.post_id "
         "WHERE p.firestore_id = %s" % quoted
@@ -94,6 +107,8 @@ def main(argv):
     print("-- recipients, opens and clickers at 24h and 72h. Each counts people, not rows.")
     print("-- Opens use first_opened_at. Clickers use newsletter_link_clicks.created_at,")
     print("-- because the schema has no first_clicked_at. Confirmed from analytics-schema on 2026-12-16.")
+    print("-- An empty (NULL) value is unknown, not 0: no send was found, or the 24 or 72")
+    print("-- hours are not over yet.")
     print(ages)
     print()
     print("Search and AI visits are not in analytics-query. Call analytics-search-ai")

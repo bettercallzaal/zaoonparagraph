@@ -63,7 +63,10 @@ The next save still has to be compared. The script does not call Paragraph.
 
 A pass means the saved post is still a draft, `scheduledAt` is unset,
 `sendNewsletter` is not true, and the title, subtitle, paragraphs and hrefs
-match the file. Paragraphs are read from the Tiptap `json` (a string or an
+match the file, with each link on the same words in the same paragraph. Any
+other node or mark in the saved document (image, divider, button, video, code
+block, line break, bold) fails, because the script cannot compare it.
+Paragraphs are read from the Tiptap `json` (a string or an
 object; `get-post` returns a string). Markdown is the fallback only when
 `json` is missing, and then the script says embeds were not compared and does
 not pass. Exit 1 names the first paragraph that still differs, which is the
@@ -88,6 +91,8 @@ scope. None of them publish, schedule, or email.
   There is no `first_clicked_at`. Clickers use
   `newsletter_link_clicks.created_at`, the row's first recorded click.
   Both statements were checked against `analytics-schema` on 2026-12-16.
+  An empty (NULL) value in the second is unknown, not 0: no send was found,
+  or the 24 or 72 hours are not over for every send.
   Recipients, opens and clickers count people: `subscribing_user_id` is used
   only inside `COUNT(DISTINCT ...)`. Do not select it, and do not add
   `is_opened_code`, email, or wallet.
