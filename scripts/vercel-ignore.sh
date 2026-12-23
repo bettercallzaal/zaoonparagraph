@@ -16,15 +16,15 @@
 # Measured 2026-10-16 on https://zaoonparagraph.vercel.app : / and
 # /index.html return 200 and are the site. Vercel also serves the repo's
 # other files raw (drafts/, published/, docs/, automation/ paths return 200),
-# but nothing on the page links to them. After this change those raw copies
-# update only when a build-path file changes; GitHub stays the place to read
-# them.
+# but nothing on the page links to them. Since 20 Dec 2026 .vercelignore is an
+# allowlist, so those raw copies are no longer uploaded; .vercelignore is a
+# build path so a change to it deploys. GitHub stays the place to read them.
 
 BUILD_PATHS=(
   index.html
   ':(glob)*.html'
   assets public favicon.ico
-  vercel.json scripts/vercel-ignore.sh
+  vercel.json .vercelignore scripts/vercel-ignore.sh
   api
 )
 
