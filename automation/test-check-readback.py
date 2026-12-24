@@ -265,6 +265,48 @@ for label, line in (
 expect("a paragraph-id outside the comment cannot run",
        run(DRAFT.replace("\nzm\n", "\nparagraph-id: otherpost99\n\nzm\n"), post()), 2, "paragraph-id")
 
+# A bare address comes back with a link on its own text.
+def with_line(*nodes):
+    return post(json=swap(body, *nodes))
+
+
+for label, address, href in (
+    ("an https address", "https://luma.com/uprd4ebd", "https://luma.com/uprd4ebd"),
+    ("a bare domain", "thezao.com", "https://thezao.com"),
+    ("a bare domain linked over http", "thezao.com", "http://thezao.com"),
+    ("an email address", "hi@thezao.com", "mailto:hi@thezao.com"),
+):
+    draft = DRAFT.replace(SENTENCE, SENTENCE + "\n\nRSVP: " + address)
+    expect("%s saved with a link on its own text passes" % label,
+           run(draft, with_line(paragraph(text("RSVP: "), text(address, href)))), 0, "All checks passed")
+    expect("%s linked somewhere else fails" % label,
+           run(draft, with_line(paragraph(text("RSVP: "), text(address, "https://evil.example")))), 1, "evil.example")
+
+ALONE = DRAFT.replace(SENTENCE, SENTENCE + "\n\nhttps://youtu.be/abc123")
+for kind in ("twitter", "youtube", "embedly", "paragraphEmbed"):
+    expect("an address line saved as a %s embed cannot be compared" % kind,
+           run(ALONE, with_line({"type": kind})), 2, "NOT VERIFIED")
+expect("an address line that is its own markdown link, saved as an embed, cannot be compared",
+       run(DRAFT.replace(SENTENCE, SENTENCE + "\n\n[https://youtu.be/abc123](https://youtu.be/abc123)"),
+           with_line({"type": "youtube"})), 2, "NOT VERIFIED")
+expect("a named link line saved as an embed fails",
+       run(DRAFT.replace(SENTENCE, SENTENCE + "\n\n[Watch](https://youtu.be/abc123)"),
+           with_line({"type": "youtube"})), 1, "Watch")
+expect("an embed does not hide another difference",
+       run(ALONE, post(json=swap(paragraph(text("Changed.")), {"type": "youtube"}))), 1, "Changed.")
+
+# A link on a space alone changes no paragraph, so only the extra-href check sees it.
+spaced = document()
+spaced["content"][2]["content"][0:1] = [text("One tap on a cover now starts the song."), text(" ", "https://evil.example"), text("See ")]
+expect("a link on a space alone fails", run(DRAFT, post(json=spaced)), 1, "href(s) the draft does not")
+
+# The target is elsewhere in the draft, so only the per-paragraph comparison sees these.
+expect("an added link to another of the draft's addresses fails", run(
+    DRAFT.replace(SENTENCE, SENTENCE + "\n\nSee thezao.com"),
+    with_line(paragraph(text("See "), text("thezao.com", "https://trysparkz.com")))), 1, "paragraph 4 links")
+expect("a words-only line replaced by an embed fails",
+       run(DRAFT.replace(SENTENCE, SENTENCE + "\n\nListen"), with_line({"type": "youtube"})), 1, "Listen")
+
 md = "zm\n\n" + DRAFT.split("zm\n\n", 1)[1]
 expect("a markdown-only read-back is not a pass", run(DRAFT, post(json=None, markdown=md)), 2, "NOT VERIFIED")
 

@@ -68,6 +68,8 @@ item, quote, divider) as well as text, with links and bold on the same words.
 The script exits 2 on what it cannot compare: a draft line with an image, table,
 code, italic, HTML, a nested list or a `paragraph-id` line in another shape, or
 an image, button, video, code block, line break or italic in the saved document.
+A link added to a bare web or email address, pointing at that same text, is
+accepted. A line that is only an address and was saved as an embed exits 2.
 Paragraphs are read from the Tiptap `json` (a string or an
 object; `get-post` returns a string). Markdown is the fallback only when
 `json` is missing, and then the script says embeds were not compared and does

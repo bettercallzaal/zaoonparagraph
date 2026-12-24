@@ -19,7 +19,8 @@ What a pass means:
   each block from the zm line matches the saved Tiptap document, in order, by
   kind (paragraph, heading level, bullet or numbered item, quote, divider) and text
   every markdown href in the draft is a link mark in that document
-  no link mark in that document is missing from the draft
+  no link mark in that document is missing from the draft, except a link whose
+  target is its own text (the editor adds one to a bare web or email address)
   each paragraph has the same links, on the same words, pointing the same way
   each paragraph is bold on the same words
   the saved document holds no other node or mark (image, button, video, code
@@ -29,6 +30,7 @@ What a pass means:
 The json field may be an object or the string get-post actually returns.
 Markdown is used only when json is missing. Embeds are then not checked, so the
 result is never a pass.
+A draft line that is only a web address, saved as an embed, cannot be compared.
 A draft line the script cannot read (image, table, code, italic, HTML, nested
 list, a paragraph-id line in another shape) stops the run.
 Exit 0 all passed, 1 a check failed, 2 the check could not run or part of the
@@ -70,6 +72,11 @@ BULLET = re.compile(r"^[-*+][ \t]+(.*)$")
 ORDERED = re.compile(r"^(\d{1,9})[.)][ \t]+(.*)$")
 # The sign-off is written "- BetterCallZaal ..." and is a paragraph, not a list.
 SIGNATURE = re.compile(r"^-[ \t]+BetterCallZaal\b")
+# A draft paragraph that is nothing but a web address, and the node types Paragraph
+# turns such a line into. EMBED marks where one sits among the saved blocks.
+ADDRESS = re.compile(r"^(?:https?://\S+|[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?:/\S*)?)$")
+EMBEDS = ("twitter", "youtube", "embedly", "paragraphEmbed")
+EMBED = "embed"
 UNREADABLE_LINE = (
     (re.compile(r"^(```|~~~)"), "a code fence"),
     (re.compile(r"^\|"), "a table"),
@@ -121,6 +128,41 @@ def flatten(triples):
         targets.append(href)
         bolds.append(bold)
     return "".join(chars), spans_of(targets), spans_of(bolds)
+
+
+def own_text(shown, href):
+    """True when href is the address that the linked words themselves spell out."""
+    if "." not in shown:
+        return False
+    if href == shown:
+        return True
+    if "@" in shown and "/" not in shown:
+        return href == "mailto:" + shown
+    return href in ("https://" + shown, "http://" + shown)
+
+
+def pair_embeds(want, got):
+    """Take the embed markers out of got, with the address line each one replaced.
+
+    Returns (want, got, hrefs of the lines taken out). An embed that stands where
+    no address line was expected takes nothing with it, so other differences show.
+    """
+    want, kept, taken = list(want), [], []
+    for i, block in enumerate(got):
+        if block[1] != EMBED:
+            kept.append(block)
+            continue
+        at = len(kept)
+        if at >= len(want):
+            continue
+        kind, text, links, _ = want[at]
+        following = next((b for b in got[i + 1:] if b[1] != EMBED), None)
+        if (kind == block[0] and ADDRESS.match(text)
+                and all(own_text(text[start:end], href) for start, end, href in links)
+                and (following is None or following[:2] != (kind, text))):
+            taken.extend(href for _, _, href in links)
+            del want[at]
+    return want, kept, taken
 
 
 def inline(raw):
@@ -384,6 +426,9 @@ def saved_blocks(doc):
             add(containers, item or "paragraph", node)
         elif kind == "horizontalRule":
             blocks.append((" > ".join(containers + ["divider"]), "", (), ()))
+        elif kind in EMBEDS:
+            unsupported.append("a %s node" % kind)
+            blocks.append((" > ".join(containers + [item or "paragraph"]), EMBED, None, ()))
         elif kind in ("bulletList", "orderedList"):
             start = (node.get("attrs") or {}).get("start") or 1
             outer = containers + ([item] if item else [])
@@ -471,6 +516,9 @@ def check(draft_text, post, expect="draft"):
         raise CannotRun("the draft body is empty")
     got, got_hrefs, unsupported, source = saved_body(post)
     want_id = extract_paragraph_id(draft_text)
+    want, got, embedded = pair_embeds(want, got)
+    for href in embedded:
+        want_hrefs.remove(href)
 
     status = post.get("status")
     line(status == expect, "status is %s, expected %s" % (status, expect))
@@ -500,7 +548,8 @@ def check(draft_text, post, expect="draft"):
     if [block[:2] for block in want] == [block[:2] for block in got]:
         line(True, "body: %d paragraph(s) match the %s" % (len(want), source))
         for i, (left, right) in enumerate(zip(want, got)):
-            if left[2] != right[2]:
+            added = [s for s in right[2] if s not in left[2] and own_text(right[1][s[0]:s[1]], s[2])]
+            if left[2] != tuple(s for s in right[2] if s not in added):
                 line(False, "body paragraph %d links: draft %s saved %s"
                      % (i + 1, anchors(left[1], left[2]), anchors(right[1], right[2])))
             if left[3] != right[3]:
@@ -522,7 +571,10 @@ def check(draft_text, post, expect="draft"):
         line(not missing, "links: %d href(s) from the draft are in the saved document%s" % (len(want_hrefs), detail))
     # The other direction: a link in the saved document that the approved file does not
     # carry, such as one left over from an earlier save or added in the app.
-    extra = sorted(set(href for href in got_hrefs if href not in want_hrefs))
+    spans = [(block[1][start:end], href) for block in got for start, end, href in block[2]]
+    selves = {href for shown, href in spans if own_text(shown, href)}
+    selves -= {href for shown, href in spans if not own_text(shown, href)}
+    extra = sorted(set(href for href in got_hrefs if href not in want_hrefs and href not in selves))
     line(not extra, "links: no saved href is missing from the draft" if not extra
          else "links: saved document has href(s) the draft does not: " + ", ".join(extra))
     if want_id:
