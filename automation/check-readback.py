@@ -16,27 +16,27 @@ What a pass means:
   scheduledAt is unset and sendNewsletter is not true
   title matches the draft's H1
   subtitle matches the draft's subtitle comment
-  each paragraph from the zm line matches the saved Tiptap text, in order
+  each block from the zm line matches the saved Tiptap document, in order, by
+  kind (paragraph, heading level, bullet or numbered item, quote, divider) and text
   every markdown href in the draft is a link mark in that document
   no link mark in that document is missing from the draft
   each paragraph has the same links, on the same words, pointing the same way
-  the document holds no other node or mark (image, divider, button, video, code
-  block, line break, bold), because the script cannot compare those
+  each paragraph is bold on the same words
+  the saved document holds no other node or mark (image, button, video, code
+  block, line break, italic); the script cannot compare those, so they are UNKNOWN
   the post id equals the draft's "paragraph-id:" header line, when the draft has one
 
 The json field may be an object or the string get-post actually returns.
 Markdown is used only when json is missing. Embeds are then not checked, so the
 result is never a pass.
+A draft line the script cannot read (image, table, code, italic, HTML, nested
+list, a paragraph-id line in another shape) stops the run.
 Exit 0 all passed, 1 a check failed, 2 the check could not run or part of the
 read-back is UNKNOWN.
 """
-import json, re, sys
+import json, re, string, sys
 
 ZM = "zm"
-# Stands for "this block is a quote" on both sides. Not "> ", which a saved plain
-# paragraph can hold as literal text.
-QUOTE = "[quote] "
-LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 
 
 class CannotRun(Exception):
@@ -59,50 +59,213 @@ def norm(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def flatten(pairs):
-    """(character, href) pairs to text with collapsed whitespace, plus its link spans.
+# A block is (kind, text, link spans, bold spans). The kind comes from structure
+# ("heading 2", "bullet item", "quote > paragraph"), never from a text prefix, so a
+# heading saved as the literal text "## News" is not a heading.
+LINK = re.compile(r"\[((?:[^\[\]]|\\.)*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)")
+BARE_URL = re.compile(r"https?://(?:[^\s<>()\[\]*]|\([^\s<>()]*\))+")
+RULE = re.compile(r"^(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")
+HEADING = re.compile(r"^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?$")
+BULLET = re.compile(r"^[-*+][ \t]+(.*)$")
+ORDERED = re.compile(r"^(\d{1,9})[.)][ \t]+(.*)$")
+# The sign-off is written "- BetterCallZaal ..." and is a paragraph, not a list.
+SIGNATURE = re.compile(r"^-[ \t]+BetterCallZaal\b")
+UNREADABLE_LINE = (
+    (re.compile(r"^(```|~~~)"), "a code fence"),
+    (re.compile(r"^\|"), "a table"),
+    (re.compile(r"^=+$"), "a setext heading underline"),
+    (re.compile(r"^\[[^\]]*\]:"), "a reference link definition"),
+)
+UNREADABLE_TEXT = (
+    (re.compile(r"!\["), "an image"),
+    (re.compile(r"`"), "inline code"),
+    (re.compile(r"~~"), "strikethrough"),
+    (re.compile(r"<[A-Za-z!/]"), "HTML or an angle-bracket link"),
+    (re.compile(r"&(?:#\d+|#[xX][0-9a-fA-F]+|[A-Za-z]+);"), "an HTML entity"),
+    (re.compile(r"\*(?=[^\s*])[^*]*(?<=[^\s*])\*"), "italic"),
+    (re.compile(r"(?<!\w)_(?=[^\s_])[^_]*(?<=[^\s_])_(?!\w)"), "italic"),
+    (re.compile(r"\]\(|\]\["), "a link this script cannot parse"),
+)
 
-    A span is (start, end, href) in that text, so two links that swap targets, or
+
+def spans_of(values):
+    spans = []
+    for i, value in enumerate(values):
+        if not value:
+            continue
+        if spans and spans[-1][1] == i and spans[-1][2] == value:
+            spans[-1] = (spans[-1][0], i + 1, value)
+        else:
+            spans.append((i, i + 1, value))
+    return tuple(spans)
+
+
+def flatten(triples):
+    """(character, href, bold) to text with collapsed whitespace, link spans, bold spans.
+
+    A span is (start, end, value) in that text, so two links that swap targets, or
     one of two links to the same address going missing, changes the spans.
     """
-    chars, targets = [], []
+    chars, targets, bolds = [], [], []
     gap = False
-    for char, href in pairs:
+    for char, href, bold in triples:
         if char.isspace():
             gap = bool(chars)
             continue
         if gap:
             chars.append(" ")
             targets.append(href if targets[-1] == href else None)
+            bolds.append(bold and bolds[-1])
             gap = False
         chars.append(char)
         targets.append(href)
-    spans = []
-    for i, href in enumerate(targets):
-        if not href:
+        bolds.append(bold)
+    return "".join(chars), spans_of(targets), spans_of(bolds)
+
+
+def inline(raw):
+    """One block of markdown to (text, link spans, bold spans, hrefs)."""
+    out, hrefs, literal, opened = [], [], [], []
+
+    def scan(text, href):
+        i = 0
+        while i < len(text):
+            char = text[i]
+            if char == "\\" and i + 1 < len(text) and text[i + 1] in string.punctuation:
+                out.append((text[i + 1], href, bool(opened)))
+                i += 2
+                continue
+            link = LINK.match(text, i) if href is None and text[i - 1:i] != "!" else None
+            if link:
+                hrefs.append(link.group(2))
+                scan(link.group(1), link.group(2))
+                i = link.end()
+                continue
+            url = BARE_URL.match(text, i)
+            if url:
+                out.extend((c, href, bool(opened)) for c in url.group(0))
+                literal.append(" ")
+                i = url.end()
+                continue
+            pair = text[i:i + 2]
+            if pair in ("**", "__"):
+                before, after = text[i - 1:i] or " ", text[i + 2:i + 3] or " "
+                inside_word = pair == "__" and before.isalnum() and after.isalnum()
+                if opened and opened[-1] == pair and not before.isspace() and not inside_word:
+                    opened.pop()
+                    i += 2
+                    continue
+                if not opened and not after.isspace() and not inside_word:
+                    opened.append(pair)
+                    i += 2
+                    continue
+                if not inside_word:
+                    raise CannotRun("cannot read the bold markers in: %s" % clip(raw))
+            out.append((char, href, bool(opened)))
+            literal.append(char)
+            i += 1
+
+    scan(raw, None)
+    if opened:
+        raise CannotRun("cannot read the bold markers in: %s" % clip(raw))
+    rest = "".join(literal)
+    for pattern, what in UNREADABLE_TEXT:
+        if pattern.search(rest):
+            raise CannotRun("cannot compare %s in: %s" % (what, clip(raw)))
+    plain, links, bolds = flatten(out)
+    return plain, links, bolds, hrefs
+
+
+def parse_lines(lines, containers, blocks, hrefs):
+    open_lines, open_kind = [], None
+    numbers = None  # the next number of the ordered list being read
+    in_list = False
+
+    def close():
+        nonlocal open_lines, open_kind
+        if open_lines:
+            if any(part.endswith(("\\", "  ")) for part in open_lines[:-1]):
+                raise CannotRun("cannot compare a hard line break in: %s" % clip(open_lines[0]))
+            plain, links, bolds, found = inline("\n".join(part.strip() for part in open_lines))
+            if plain:
+                blocks.append((" > ".join(containers + [open_kind]), plain, links, bolds))
+                hrefs.extend(found)
+        open_lines, open_kind = [], None
+
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        line = raw.strip()
+        indented = raw[:1] in (" ", "\t")
+        i += 1
+        if not line:
+            close()
             continue
-        if spans and spans[-1][1] == i and spans[-1][2] == href:
-            spans[-1] = (spans[-1][0], i + 1, href)
-        else:
-            spans.append((i, i + 1, href))
-    return "".join(chars), spans
-
-
-def shift(spans, by):
-    return tuple((start + by, end + by, href) for start, end, href in spans)
-
-
-def strip_links(text):
-    text = re.sub(r"(?m)^\\- ", "- ", text)
-    pairs, hrefs, at = [], [], 0
-    for match in LINK.finditer(text):
-        pairs.extend((char, None) for char in text[at:match.start()])
-        pairs.extend((char, match.group(2)) for char in match.group(1))
-        hrefs.append(match.group(2))
-        at = match.end()
-    pairs.extend((char, None) for char in text[at:])
-    plain, spans = flatten(pairs)
-    return plain, hrefs, spans
+        item = BULLET.match(line)
+        number = ORDERED.match(line)
+        heading = HEADING.match(line)
+        # Inside a paragraph, only a list starting at 1 can interrupt it.
+        if number and open_kind == "paragraph" and number.group(1) != "1":
+            number = None
+        nested = item or number or heading or (in_list and line.startswith(">"))
+        stray = not open_lines and (in_list or raw.startswith(("    ", "\t")))
+        if indented and (nested or stray):
+            raise CannotRun("cannot read the indented line (nested list or code): %s" % clip(line))
+        for pattern, what in UNREADABLE_LINE:
+            if pattern.search(line):
+                raise CannotRun("cannot compare %s: %s" % (what, clip(line)))
+        if RULE.match(line):
+            if open_kind == "paragraph" and set(line) <= set("- \t"):
+                raise CannotRun("cannot tell a divider from a heading underline: put a blank line before %s" % line)
+            close()
+            blocks.append((" > ".join(containers + ["divider"]), "", (), ()))
+            numbers, in_list = None, False
+            continue
+        if line.startswith(">"):
+            close()
+            quoted = [re.sub(r"^>[ \t]?", "", line)]
+            while i < len(lines) and lines[i].strip():
+                following = lines[i].strip()
+                if following.startswith(">"):
+                    quoted.append(re.sub(r"^>[ \t]?", "", following))
+                elif quoted[-1].strip() and not (RULE.match(following) or HEADING.match(following)
+                                                  or BULLET.match(following)):
+                    quoted.append(following)
+                else:
+                    break
+                i += 1
+            parse_lines(quoted, containers + ["quote"], blocks, hrefs)
+            numbers, in_list = None, False
+            continue
+        if heading:
+            close()
+            open_lines, open_kind = [heading.group(2)], "heading %d" % len(heading.group(1))
+            close()
+            numbers, in_list = None, False
+            continue
+        if SIGNATURE.match(line):
+            close()
+            open_lines, open_kind = [raw.lstrip()], "paragraph"
+            # The dash is part of the text here, not a list marker.
+            open_lines[0] = "\\" + open_lines[0]
+            numbers, in_list = None, False
+            continue
+        if item:
+            close()
+            open_lines, open_kind = [item.group(1)], "bullet item"
+            numbers, in_list = None, True
+            continue
+        if number:
+            close()
+            current = numbers if numbers is not None else int(number.group(1))
+            open_lines, open_kind = [number.group(2)], "numbered item %d" % current
+            numbers, in_list = current + 1, True
+            continue
+        if not open_lines:
+            open_kind = "paragraph"
+            numbers, in_list = None, False
+        open_lines.append(raw.lstrip())
+    close()
 
 
 def extract_subtitle(text):
@@ -123,11 +286,28 @@ def extract_subtitle(text):
     return ""
 
 
-def extract_field(text, name):
-    """A "name: value" line inside the draft's header comment, or ""."""
+def extract_paragraph_id(text):
+    """The "paragraph-id: <id>" line in the header comment, or "" when there is none.
+
+    A line that names the id in any other shape stops the run: skipping it would
+    pass a draft saved over the wrong post.
+    """
     comments = "\n".join(re.findall(r"<!--(.*?)-->", text, re.S))
-    found = re.search(r"(?im)^[ \t]*" + re.escape(name) + r"[ \t]*:[ \t]*(\S+)[ \t]*$", comments)
-    return found.group(1).strip() if found else ""
+    header = re.split(r"(?m)^[ \t]*zm[ \t]*$", re.sub(r"<!--.*?-->", "", text, flags=re.S))[0]
+    named = re.compile(r"(?i)^\W*paragraph[-_ ]?id\b|paragraph[-_]id[ \t]*[:=]")
+    exact = re.compile(r"(?i)^[ \t]*paragraph-id[ \t]*:[ \t]*([A-Za-z0-9_-]+)[ \t]*$")
+    ids = set()
+    for source, readable in ((comments, True), (header, False)):
+        for row in source.splitlines():
+            if not named.search(row.strip()):
+                continue
+            found = exact.match(row)
+            if not (readable and found):
+                raise CannotRun("cannot parse the paragraph-id line: %s" % clip(row.strip()))
+            ids.add(found.group(1))
+    if len(ids) > 1:
+        raise CannotRun("the draft names more than one paragraph-id")
+    return ids.pop() if ids else ""
 
 
 def extract_title(text):
@@ -149,35 +329,19 @@ def blocks_from_markdown(text, require_zm):
         raise CannotRun("the draft has no zm opener, so the body cannot be located")
     if found:
         lines = lines[start:]
-    chunks = re.split(r"\n\s*\n", "\n".join(lines))
-    blocks, hrefs, links = [], [], []
-    for chunk in chunks:
-        parts = [part.strip() for part in chunk.splitlines() if part.strip()]
-        if not parts:
-            continue
-        marker = ""
-        if parts[0].startswith(">"):
-            # One quote block per paragraph inside the quote; a bare ">" separates them.
-            marker = QUOTE
-            parts = [re.sub(r"^>[ \t]?", "", part).strip() for part in parts]
-        for raw in re.split(r"\n{2,}", "\n".join(parts)):
-            plain, found_hrefs, spans = strip_links(raw)
-            if plain:
-                blocks.append(marker + plain)
-                hrefs.extend(found_hrefs)
-                links.append(shift(spans, len(marker)))
-    return blocks, hrefs, links
+    blocks, hrefs = [], []
+    parse_lines(lines, [], blocks, hrefs)
+    return blocks, hrefs
 
 
 def saved_blocks(doc):
-    blocks, hrefs, links = [], [], []
-    # Anything the comparison cannot express: an image, divider, button, video,
-    # code block, line break or bold. The draft side cannot produce these, so
-    # each one found is a failure instead of something skipped.
+    blocks, hrefs = [], []
+    # Anything the comparison cannot express: an image, button, video, code block,
+    # line break, italic. Each one is UNKNOWN, so the run cannot pass.
     unsupported = []
 
     def block_text(node):
-        pairs = []
+        triples = []
 
         def walk(item):
             if not isinstance(item, dict):
@@ -185,71 +349,68 @@ def saved_blocks(doc):
             kind = item.get("type")
             if kind != "text":
                 unsupported.append("a %s node" % kind)
+                triples.append((" ", None, False))
             else:
-                target = None
+                target, bold = None, False
                 for mark in item.get("marks") or []:
                     name = mark.get("type") if isinstance(mark, dict) else mark
                     href = (mark.get("attrs") or {}).get("href") if name == "link" else None
                     if href:
                         target = href
                         hrefs.append(href)
+                    elif name == "bold":
+                        bold = True
                     else:
                         unsupported.append("a %s mark on %r" % (name, clip(item.get("text"))))
-                pairs.extend((char, target) for char in item.get("text") or "")
+                triples.extend((char, target, bold) for char in item.get("text") or "")
             for child in item.get("content") or []:
                 walk(child)
 
         for child in node.get("content") or []:
             walk(child)
-        return flatten(pairs)
+        return flatten(triples)
 
-    def add(prefix, node):
-        text, spans = block_text(node)
+    def add(containers, leaf, node):
+        text, links, bolds = block_text(node)
         if text:
-            blocks.append(prefix + text)
-            links.append(shift(spans, len(prefix)))
-        return text
+            blocks.append((" > ".join(containers + [leaf]), text, links, bolds))
 
-    # Headings and list items read back with the markdown marker the draft file uses
-    # ("## ", "- ", "1. "), so a file written with headings or a list can match.
-    def take(node, marker=""):
+    def take(node, containers, item=None):
         kind = node.get("type")
         if kind == "heading":
             level = (node.get("attrs") or {}).get("level") or 2
-            add(marker + "#" * int(level) + " ", node)
-            return
-        if kind == "paragraph":
-            if add(marker, node):
-                if marker.replace(QUOTE, ""):
-                    LISTED.append(len(blocks) - 1)
-            return
-        if kind in ("bulletList", "orderedList"):
+            add(containers + ([item] if item else []), "heading %d" % int(level), node)
+        elif kind == "paragraph":
+            add(containers, item or "paragraph", node)
+        elif kind == "horizontalRule":
+            blocks.append((" > ".join(containers + ["divider"]), "", (), ()))
+        elif kind in ("bulletList", "orderedList"):
             start = (node.get("attrs") or {}).get("start") or 1
-            for n, item in enumerate(node.get("content") or []):
-                if isinstance(item, dict):
-                    mark = "- " if kind == "bulletList" else "%d. " % (int(start) + n)
-                    if item.get("type") != "listItem":
-                        unsupported.append("a %s node" % item.get("type"))
-                    for child in item.get("content") or []:
-                        if isinstance(child, dict):
-                            take(child, marker + mark)
-            return
-        if kind == "blockquote":
+            outer = containers + ([item] if item else [])
+            for n, entry in enumerate(node.get("content") or []):
+                if not isinstance(entry, dict):
+                    continue
+                mark = "bullet item" if kind == "bulletList" else "numbered item %d" % (int(start) + n)
+                if entry.get("type") != "listItem":
+                    unsupported.append("a %s node" % entry.get("type"))
+                for at, child in enumerate(entry.get("content") or []):
+                    if isinstance(child, dict):
+                        take(child, outer, mark if at == 0 else mark + " (continued)")
+        elif kind == "blockquote":
+            outer = containers + ([item] if item else [])
             for child in node.get("content") or []:
                 if isinstance(child, dict):
-                    take(child, marker + QUOTE)
-            return
-        unsupported.append("a %s node" % kind)
-        for child in node.get("content") or []:
-            if isinstance(child, dict):
-                take(child, marker)
+                    take(child, outer + ["quote"])
+        else:
+            unsupported.append("a %s node" % kind)
+            for child in node.get("content") or []:
+                if isinstance(child, dict) and child.get("type") != "text":
+                    take(child, containers, item)
 
-    LISTED = []
     for node in doc.get("content") or []:
         if isinstance(node, dict):
-            take(node)
-    saved_blocks.listed = LISTED
-    return blocks, hrefs, links, unsupported
+            take(node, [])
+    return blocks, hrefs, unsupported
 
 
 def load_post(data):
@@ -274,13 +435,21 @@ def saved_body(post):
         return saved_blocks(document) + ("json",)
     markdown = post.get("markdown") or ""
     if markdown.strip():
-        blocks, hrefs, links = blocks_from_markdown(markdown, require_zm=False)
-        return blocks, hrefs, links, [], "markdown"
+        blocks, hrefs = blocks_from_markdown(markdown, require_zm=False)
+        return blocks, hrefs, [], "markdown"
     raise CannotRun("the read-back has no json and no markdown")
 
 
-def anchors(block, spans):
-    return ", ".join("[%s](%s)" % (block[start:end], href) for start, end, href in spans) or "(none)"
+def anchors(text, spans):
+    return ", ".join("[%s](%s)" % (text[start:end], href) for start, end, href in spans) or "(none)"
+
+
+def bolded(text, spans):
+    return ", ".join(repr(text[start:end]) for start, end, _ in spans) or "(none)"
+
+
+def shown(block):
+    return "(none)" if block is None else "%s %r" % (block[0], clip(block[1]))
 
 
 def check(draft_text, post, expect="draft"):
@@ -297,10 +466,11 @@ def check(draft_text, post, expect="draft"):
     subtitle = extract_subtitle(draft_text)
     if not subtitle:
         raise CannotRun("the draft has no subtitle comment, so the subtitle cannot be checked")
-    want, want_hrefs, want_links = blocks_from_markdown(draft_text, require_zm=True)
+    want, want_hrefs = blocks_from_markdown(draft_text, require_zm=True)
     if not want:
         raise CannotRun("the draft body is empty")
-    got, got_hrefs, got_links, unsupported, source = saved_body(post)
+    got, got_hrefs, unsupported, source = saved_body(post)
+    want_id = extract_paragraph_id(draft_text)
 
     status = post.get("status")
     line(status == expect, "status is %s, expected %s" % (status, expect))
@@ -319,27 +489,30 @@ def check(draft_text, post, expect="draft"):
         unknown.append("no json on the read-back, so embeds and buttons were not compared")
         print("UNKNOWN  " + unknown[-1])
 
-    listed = getattr(saved_blocks, "listed", []) if source == "json" else []
-    signed = [i for i, block in enumerate(got) if block.startswith("- BetterCallZaal")]
+    signed = [block for block in got if re.match(r"(?:- )?BetterCallZaal\b", block[1])]
     if signed:
-        as_list = signed[-1] in listed
+        as_list = "item" in signed[-1][0]
         line(not as_list, "signature is a plain paragraph" if not as_list
              else "signature was saved as a bullet list item, not a paragraph")
-    for found in unsupported:
-        line(False, "saved document has %s, which this script cannot compare" % found)
-    if want == got:
+    for found in sorted(set(unsupported)):
+        unknown.append("cannot compare %s in the saved document" % found)
+        print("UNKNOWN  " + unknown[-1])
+    if [block[:2] for block in want] == [block[:2] for block in got]:
         line(True, "body: %d paragraph(s) match the %s" % (len(want), source))
-        for i, (left, right) in enumerate(zip(want_links, got_links)):
-            if left != right:
+        for i, (left, right) in enumerate(zip(want, got)):
+            if left[2] != right[2]:
                 line(False, "body paragraph %d links: draft %s saved %s"
-                     % (i + 1, anchors(want[i], left), anchors(got[i], right)))
+                     % (i + 1, anchors(left[1], left[2]), anchors(right[1], right[2])))
+            if left[3] != right[3]:
+                line(False, "body paragraph %d bold: draft %s saved %s"
+                     % (i + 1, bolded(left[1], left[3]), bolded(right[1], right[3])))
     else:
         line(False, "body: draft has %d paragraph(s), saved %s has %d" % (len(want), source, len(got)))
         for i in range(max(len(want), len(got))):
             left = want[i] if i < len(want) else None
             right = got[i] if i < len(got) else None
-            if left != right:
-                line(False, "body paragraph %d: draft %r saved %r" % (i + 1, clip(left), clip(right)))
+            if left is None or right is None or left[:2] != right[:2]:
+                line(False, "body paragraph %d: draft %s saved %s" % (i + 1, shown(left), shown(right)))
                 break
     missing = [href for href in want_hrefs if href not in got_hrefs]
     if not want_hrefs:
@@ -352,7 +525,6 @@ def check(draft_text, post, expect="draft"):
     extra = sorted(set(href for href in got_hrefs if href not in want_hrefs))
     line(not extra, "links: no saved href is missing from the draft" if not extra
          else "links: saved document has href(s) the draft does not: " + ", ".join(extra))
-    want_id = extract_field(draft_text, "paragraph-id")
     if want_id:
         saved_id = (post.get("id") or "").strip()
         line(saved_id == want_id, "post id matches the draft's paragraph-id" if saved_id == want_id

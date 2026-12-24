@@ -177,20 +177,93 @@ expect("one of two links to the same address gone fails", run(SAME, post(json=on
 
 for label, node in (
     ("image", {"type": "image", "attrs": {"src": "https://a.example/x.png"}}),
-    ("horizontalRule", {"type": "horizontalRule"}),
     ("button", {"type": "button", "attrs": {"href": "https://a.example"}}),
     ("video", {"type": "youtube", "attrs": {"src": "https://a.example/v"}}),
     ("code block", {"type": "codeBlock", "content": [text("rm")]}),
 ):
     more = document()
     more["content"].insert(2, node)
-    expect("an extra %s fails" % label, run(DRAFT, post(json=more)), 1, "%s node" % node["type"])
+    expect("an extra %s cannot be compared" % label, run(DRAFT, post(json=more)), 2, "%s node" % node["type"])
 inline = document()
 inline["content"][2]["content"].append({"type": "image", "attrs": {"src": "https://a.example/x.png"}})
-expect("an image inside a paragraph fails", run(DRAFT, post(json=inline)), 1, "image node")
+expect("an image inside a paragraph cannot be compared", run(DRAFT, post(json=inline)), 2, "image node")
 bold = document()
 bold["content"][1]["content"][0]["marks"] = [{"type": "bold"}]
-expect("added bold fails", run(DRAFT, post(json=bold)), 1, "bold mark")
+expect("added bold fails", run(DRAFT, post(json=bold)), 1, "paragraph 2 bold")
+
+# Block kind plus text: the literal markdown saved as plain text is not the block.
+def swap(*nodes):
+    doc = document()
+    doc["content"][2:3] = list(nodes)
+    return doc
+
+
+def item(*nodes):
+    return {"type": "listItem", "content": [paragraph(*nodes)]}
+
+
+def bullets(*values):
+    return {"type": "bulletList", "content": [item(text(v)) for v in values]}
+
+
+SENTENCE = "One tap on a cover now starts the song. See [Sparkz](https://trysparkz.com)."
+body = document()["content"][2]
+NEWS = DRAFT.replace(SENTENCE, "## News\n\n" + SENTENCE)
+expect("a heading saved as literal ## text fails",
+       run(NEWS, post(json=swap(paragraph(text("## News")), body))), 1, "body paragraph 3")
+expect("a heading at another level fails", run(NEWS, post(json=swap(
+    {"type": "heading", "attrs": {"level": 3}, "content": [text("News")]}, body))), 1, "heading 3")
+LIST = DRAFT.replace(SENTENCE, SENTENCE + "\n\n- alpha\n- beta")
+expect("a tight list saved as a list passes", run(LIST, post(json=swap(body, bullets("alpha", "beta")))), 0, "All checks passed")
+expect("a list saved as literal - lines fails",
+       run(LIST, post(json=swap(body, paragraph(text("- alpha")), paragraph(text("- beta"))))), 1, "bullet item")
+expect("a list saved as numbered fails", run(LIST, post(json=swap(
+    body, {"type": "orderedList", "content": [item(text("alpha")), item(text("beta"))]}))), 1, "numbered item 1")
+NUMBERED = DRAFT.replace(SENTENCE, SENTENCE + "\n\n1. alpha\n2. beta")
+expect("a numbered list passes", run(NUMBERED, post(json=swap(
+    body, {"type": "orderedList", "content": [item(text("alpha")), item(text("beta"))]}))), 0, "All checks passed")
+BOLD = DRAFT.replace("New here?", "**New here?**")
+strong = document()
+strong["content"][1] = paragraph(
+    {"type": "text", "text": "New here?", "marks": [{"type": "bold"}]},
+    text(" The ZAO is a community of creators and builders. Every day I write down what we built, so anyone can follow along."))
+expect("correctly saved bold passes", run(BOLD, post(json=strong)), 0, "All checks passed")
+expect("bold lost with the stars left in the text fails", run(BOLD, post(json={"type": "doc", "content": [
+    document()["content"][0], paragraph(text("**New here?** The ZAO is a community of creators and builders. Every day I write down what we built, so anyone can follow along.")),
+    body, document()["content"][3]]})), 1, "**New here?**")
+expect("bold lost with the stars gone fails", run(BOLD, post()), 1, "bold: draft 'New here?' saved (none)")
+RULED = DRAFT.replace(SENTENCE, SENTENCE + "\n\n---")
+expect("a correctly saved divider passes",
+       run(RULED, post(json=swap(body, {"type": "horizontalRule"}))), 0, "All checks passed")
+expect("a dropped divider fails", run(RULED, post()), 1, "divider")
+expect("an extra divider fails", run(DRAFT, post(json=swap(body, {"type": "horizontalRule"}))), 1, "divider")
+italic = document()
+italic["content"][1]["content"][0]["marks"] = [{"type": "italic"}]
+expect("saved italic cannot be compared", run(DRAFT, post(json=italic)), 2, "italic mark")
+
+for label, line in (
+    ("image", "![](https://a.example/x.png)"), ("table", "| a | b |"), ("code fence", "```"),
+    ("inline code", "run `rm`"), ("italic", "an *odd* one"), ("underscore italic", "an _odd_ one"),
+    ("HTML", "<div>hi</div>"), ("nested list", "- alpha\n  - beta"), ("unclosed bold", "**open"),
+    ("linked image title", '[a](https://a.example "title")'), ("unclosed comment", "<!-- note"),
+):
+    expect("a draft with %s cannot run" % label,
+           run(DRAFT.replace(SENTENCE, SENTENCE + "\n\n" + line), post()), 2, "CANNOT RUN")
+expect("underscores in a bare URL are not italic", run(
+    DRAFT.replace(SENTENCE, SENTENCE + " https://a.example/_x_"),
+    post(json=swap(paragraph(text("One tap on a cover now starts the song. See "),
+                             text("Sparkz", "https://trysparkz.com"), text(". https://a.example/_x_"))))),
+    0, "All checks passed")
+
+for label, line in (
+    ("a note after the id", "paragraph-id: abc (old)"), ("no colon", "paragraph-id madeupid00"),
+    ("no id", "paragraph-id:"), ("an underscore", "paragraph_id: madeupid00"),
+    ("two ids", "paragraph-id: madeupid00\nparagraph-id: otherpost99"),
+):
+    expect("a paragraph-id line with %s cannot run" % label,
+           run(IDDRAFT.replace("paragraph-id: madeupid00", line), post()), 2, "paragraph-id")
+expect("a paragraph-id outside the comment cannot run",
+       run(DRAFT.replace("\nzm\n", "\nparagraph-id: otherpost99\n\nzm\n"), post()), 2, "paragraph-id")
 
 md = "zm\n\n" + DRAFT.split("zm\n\n", 1)[1]
 expect("a markdown-only read-back is not a pass", run(DRAFT, post(json=None, markdown=md)), 2, "NOT VERIFIED")

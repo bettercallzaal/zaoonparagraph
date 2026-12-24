@@ -62,10 +62,12 @@ The next save still has to be compared. The script does not call Paragraph.
 3. Run `python3 automation/check-readback.py drafts/<file>.md <get-post.json>`.
 
 A pass means the saved post is still a draft, `scheduledAt` is unset,
-`sendNewsletter` is not true, and the title, subtitle, paragraphs and hrefs
-match the file, with each link on the same words in the same paragraph. Any
-other node or mark in the saved document (image, divider, button, video, code
-block, line break, bold) fails, because the script cannot compare it.
+`sendNewsletter` is not true, and the title, subtitle and hrefs match the file.
+Each block must match by kind (paragraph, heading level, bullet or numbered
+item, quote, divider) as well as text, with links and bold on the same words.
+The script exits 2 on what it cannot compare: a draft line with an image, table,
+code, italic, HTML, a nested list or a `paragraph-id` line in another shape, or
+an image, button, video, code block, line break or italic in the saved document.
 Paragraphs are read from the Tiptap `json` (a string or an
 object; `get-post` returns a string). Markdown is the fallback only when
 `json` is missing, and then the script says embeds were not compared and does
