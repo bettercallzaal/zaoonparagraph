@@ -17,7 +17,12 @@ discord.thezao.com, thezao.com/fractal, and the Day 339, Day 341 and Day 318 edi
 
 Verified against project sources (2026-12-16):
 - ZAOstock: Saturday, October 3, 2026, Franklin Street Parklet, Ellsworth, Maine, free, all ages,
-  8 acts. Days 263 to 275 in published/ say the same.
+  7 acts played (zaostock.com/program, read 2026-12-23, and
+  drafts/zaostock/2026-10-04-day-276-recap.md). Editions written before the festival say 8.
+
+NEEDS A FIX in the saved post before publishing:
+- The saved Paragraph draft still says "with 8 acts" (get-post on 2026-12-23, status draft,
+  updatedAt 1797462332172). It should say 7. Not edited here.
 - Fractal, thezao.com/fractal: "breakout rooms of up to six people"; rankings "minted onchain";
   "Those rankings mint Respect on Optimism, and Respect is the vote in how The ZAO is run";
   Mondays at 6pm Eastern.
