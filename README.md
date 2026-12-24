@@ -147,7 +147,8 @@ automation/collect-wins.sh 2026-07-12
 |--------|---------|
 | `drafts/` | Markdown work-in-progress, not yet published. Currently empty. `drafts/archive/` holds triaged dailies that will never ship, with reasons |
 | `published/` | The record of editions that went live. Starts at Day 205 (2026-07-24), not the full 400+ back catalogue. See `published/README.md` for what these files are and are not |
-| `templates/` | Reusable markdown formats: `daily-3.md`, `deep-dive.md`, `weekly-recap.md` |
+| `templates/` | Reusable markdown formats: `daily-3.md`, `deep-dive.md`, `weekly-recap.md`, and `authentic-automation.md`, the daily newsletter format from January 1, 2027 |
+| `drafts/authentic-automation/` | The brain for the Authentic Automation daily series: one file per day, the tip list, the story list with proof, reader feedback, and `how-to-write-tomorrow.md` |
 | `automation/` | Paragraph API integration scripts + voice/link checks + status reporting |
 | `research/` | Strategy notes, Paragraph platform findings, growth docs |
 | `index.html` | Static landing page that live-fetches latest posts from Paragraph's public API (proof of headless capability) |
