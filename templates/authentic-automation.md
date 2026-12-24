@@ -42,6 +42,11 @@ Opener: "zm" on its own line. Close: the tagline, then the signature line. In
 Paragraph the signature must be a plain paragraph, not a bullet: markdown "- text"
 becomes a bullet list, so send bodyJson or fix it after create-post.
 
+Socials: each day file ends with draft text only, nothing posted. An X post under
+280 characters with the edition link, LinkedIn text with no link in the body and the
+link as the first comment, and an X Article that is the body word for word with a
+"First published on Paragraph" link. The edition link works only once Zaal publishes.
+
 Voice:
 - Plain words, short sentences, sentence case. Write for someone who joined today.
 - No emojis, no em dashes (use a hyphen), no hashtags.

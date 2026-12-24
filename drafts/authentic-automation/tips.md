@@ -18,7 +18,7 @@ Days 1 to 7 are drafted, not published. Move a tip back to the queue if Zaal dro
 
 ## Queue
 
-Add new tips at the bottom. One line each, with who it came from.
+Add new tips at the bottom. One line each, with who it came from. The queue is empty after Day 7, so Day 8 onward needs new tips from Zaal or the team before it can leave HOLD.
 
 | Tip | From | Named in public? |
 |---|---|---|
