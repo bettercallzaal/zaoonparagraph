@@ -141,6 +141,10 @@ expect("a hashtag is refused", run(with_block("x_post", "ZM #fractal 122\n\n{edi
 expect("a retired name is refused", run(with_block("x_post", "ZM fractal 122 with Artizen\n\n{edition}")), 1, "retired name")
 expect("'sang' as a word passes the retired check", run(with_block("linkedin", "ZM\n\nWe sang tonight at 6 PM Eastern, number 122.")), 0)
 expect("a block missing the edition link is refused", run(with_block("linkedin_comment", "ZM fractal 122")), 1, "no edition link")
+bare_article = ("ZM\n\nZAO Fractal 122 is tonight at 6 PM Eastern.\n\n"
+                "Join here: [%s](%s)\n\nToday's edition: {edition}" % (GOOD, GOOD))
+expect("an X article whose edition URL is not a markdown link is refused",
+       run(with_block("x_article", bare_article)), 1, "markdown link")
 expect("an X post over 280 is refused", run(with_block("x_post", "ZM " + "a" * 270 + "\n\n{edition}")), 1, "over 280")
 expect("a link in the LinkedIn body is refused", run(with_block("linkedin", "ZM fractal 122 at thezao.com")), 1, "first comment")
 expect("a number not in the edition is refused", run(with_block("x_post", "ZM fractal 123\n\n{edition}")), 1, "not in the edition")

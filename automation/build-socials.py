@@ -27,7 +27,12 @@ the edition's bucket, refuses if the bucket already holds content (Day 304 had t
 drafts in its bucket; a second set would double them; the edition itself, a bucket member
 since 3 Nov 2026, does not count), creates three drafts with
 POST /v1/content, which only drafts, and reads each back. It never sends, schedules or
-publishes, and never updates a draft: an update erases a LinkedIn first comment (31 Oct).
+publishes, and never updates a draft. An update erases a LinkedIn first comment (31 Oct).
+An update of an X article also cannot round-trip its cover: the MCP content schema
+(package 4.2.0, read 2026-12-16) has no coverImageUrl field and rejects media, while
+body replaces the whole artifact. The X article's canonicalUrl is the edition URL, and
+the app's own check requires that URL as a markdown link in the body, so a bare URL is
+refused here before anything is written.
 Paragraph only since 3 Nov 2026 (Zaal): the X post, X Article and LinkedIn are Paragraph drafts that
 Zaal publishes in Content, and the LinkedIn first comment is the one thing he pastes. There are no
 Firefly, Telegram, Discord, Facebook or group-chat paste blocks. An older spec that still carries
@@ -59,6 +64,7 @@ SLOT = re.compile(r"\[(?:FILL|CUT|CHECK|TODO|LINK|TK)\b|\{[^}]*\}|\bTODO\b|\bXXX
 DASH = re.compile("[–—]")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️]")
 URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
+MD_LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 TRAILING = ".,!?;:)]}'\""
 
 
@@ -160,6 +166,9 @@ def build(pid, spec_path):
             errs.append("%s: hashtag" % label)
         if needs_link and url not in text:
             errs.append("%s: no edition link" % label)
+        if key == "x_article" and url not in MD_LINK.findall(text):
+            errs.append("%s: the edition URL has to be a markdown link in the body. "
+                        "canonicalUrl alone, or a bare URL, fails the in-app check" % label)
     if errs:
         die("REFUSED:\n  " + "\n  ".join(errs))
 
@@ -232,6 +241,9 @@ def write_drafts(r):
         same = all((got.get("body") or {}).get(k) == v for k, v in body.items())
         ok = same and got.get("bucketId") == bid and got.get("status") in ("draft", None) and not got.get("scheduledAt")
         bad += not ok
+        cover = (got.get("body") or {}).get("coverImageUrl")
+        if kind == "x_article" and not cover:
+            print("NOTE  x_article %s has no coverImageUrl. The cover is added in the app, and a later update through the MCP cannot send it back." % cid)
         print("%s  %s draft %s: status %s, body matches %s, scheduled %s"
               % ("PASS" if ok else "FAIL", kind, cid, got.get("status"), same, got.get("scheduledAt")))
     print("bucket %s. Nothing was sent. Publish each in Content, then paste the LinkedIn first comment." % bid)

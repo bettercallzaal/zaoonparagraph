@@ -21,6 +21,8 @@ The full paragraph.com/@thezao/<slug> link goes in the body of every social vers
 
 ## Editor facts learned the hard way
 
+The link to hand over, checked 2026-12-16, is `https://app.paragraph.com/editor/<postId>`. The MCP `editorUrl` is `https://paragraph.com/editor/<postId>`, and that host redirects to a login page. Run `automation/editor-url.py` on it. The notes below are what the classic editor did on 2026-10-27.
+
 - The new editor (app.paragraph.com/thezao/content/<id>) could not push an edit to an already-published post. The edit landed on a separate copy that still showed "Scheduled".
 - The classic editor (paragraph.com/editor/<postId>) could. Editing a published post there creates a pending update. Its publish screen showed only "Publish online" (no email option). Publishing it updated the web page and gave the post a new id.
 - Scheduling does not lock a post. Paragraph sends whatever the post says at send time.
