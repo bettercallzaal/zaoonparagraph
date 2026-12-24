@@ -26,4 +26,4 @@ Add new tips at the bottom. One line each, with who it came from. The queue is e
 
 ## From the team
 
-The plan asks IMan and Candy for one tip each. Their tips go in the queue with their names once they have said yes to being named. Until then, nothing is listed here for them, and no agent contacts them about it.
+The plan asks IMan and Candy for one tip each. They are asked before they are named, and Zaal does the asking: no agent contacts them. A tip of theirs goes in the queue with their name only after they say yes. Until then, nothing is listed here for them.
