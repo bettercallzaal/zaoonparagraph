@@ -1,0 +1,6 @@
+{
+  "allowedMcpServers": [
+    { "serverUrl": "https://mcp.paragraph.com/*" },
+    { "serverUrl": "https://mcp.notion.com/*" }
+  ]
+}

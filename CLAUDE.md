@@ -46,6 +46,10 @@ What that leaves open:
 - **No PII / finance here** - that lives in `finance-hq`. This repo is newsletter content + tooling only.
 - **PR-first for anything shared**, but this is Zaal's own repo - direct commits on a branch are fine for solo drafting.
 
+## Apps in this folder
+
+Sessions started in this repo load two connected apps: Paragraph and Notion. The list is `allowedMcpServers` in `.claude/settings.json`. Claude in Chrome still loads, so the cover steps work. If a job here needs another app (Gmail, Calendar, Canva, Linear, Slack), name the app in your report and stop at that step. Adding it is one line in that file, by PR.
+
 ## Related
 
 - ZAOOS newsletter research: docs in `research/business/` (newsletter strategy, 957 reach playbook).
