@@ -173,6 +173,15 @@ else
   echo
 fi
 
+echo "### connection check self-test ###"
+echo
+if python3 -I "$SCRIPT_DIR/test-check-connection.py"; then
+  echo
+else
+  FAIL=1
+  echo
+fi
+
 echo "=== summary ==="
 echo "$CHECKED file(s) checked: $QUEUED queued, $PUBLISHED published."
 

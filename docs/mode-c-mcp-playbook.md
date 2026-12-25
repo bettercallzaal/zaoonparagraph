@@ -9,6 +9,40 @@ The MCP tools are `mcp__paragraph__*` (hosted MCP, browser auth - see ZAOOS doc 
 The bash scripts in `automation/` remain the batch path; the MCP is the interactive
 path and can now do everything they do except thumbnails-from-template.
 
+## Lane start: is the connection signed in (ORD-2321)
+
+The hosted connection is a browser sign-in that Claude Code holds per machine. It
+lapses, and until this step existed the first sign was a draft that could not be
+made. How long a sign-in lasts is not measured yet.
+
+At the start of the lane, before any draft is due, run:
+
+```
+python3 automation/check-connection.py --machine Desktop
+```
+
+It reads the `paragraph` line of `claude mcp list` and gives one of four answers.
+Only a server named exactly `paragraph` counts, because the lane's tools are
+`mcp__paragraph__*`. Another name at the Paragraph address is `NOT KNOWN`.
+
+| Answer | Exit | What the lane does |
+|---|---|---|
+| `CONNECTED` | 0 | Carry on. |
+| `WARN` | 1 | Post the printed warning once, where Zaal reads what waits on him, then carry on with work that needs no Paragraph. |
+| `LAPSED` | 1 | Already warned in the last 24 hours. Do not post again. |
+| `NOT KNOWN` | 2 | The state could not be read. Report it as not known. It is not a pass. |
+
+The step only reads. It never signs in, never opens a browser, never reads a token
+file and never tries another way in. Signing in is Zaal's: `/mcp` in Claude Code on
+that machine, pick paragraph, sign in. The warn-once marker is
+`automation/.connection-warned.json`, per machine and gitignored. It is written
+only after the warning was really printed. The check warns again 24 hours after
+the last warning, or after a run that saw `CONNECTED` (which clears the marker).
+A marker dated in the future, or one that cannot be read, warns too.
+
+Nothing runs this on a timer. It runs when the lane starts and someone, or the
+lane's own start instructions, calls it.
+
 ## The core loop
 
 1. `get-post` with `id: <postId>` (NOT `postId` - the param is `id`, or
