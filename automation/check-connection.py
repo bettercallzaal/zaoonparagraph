@@ -7,7 +7,7 @@ first sign is a draft that cannot be made (ORD-2321, a repeat). How long a
 sign-in lasts is still not measured.
 
 What it does: reads the listing `claude mcp list` prints, finds the line for
-the server named `paragraph`, and reports one of three answers.
+the server named `paragraph`, and reports one of four answers.
 
     python3 automation/check-connection.py                  # runs `claude mcp list`
     python3 automation/check-connection.py --input FILE     # reads a saved listing
@@ -23,21 +23,26 @@ token or credentials file, or try another way in. When it cannot read the
 state it says NOT KNOWN. It does not say fine.
 
 Warn once: the first WARN writes a marker so the lane posts the warning one
-time, not on every start. CONNECTED removes the marker, so the next lapse
-warns again. NOT KNOWN leaves it alone.
+time, not on every start. The marker is written only after the warning was
+really printed. It runs out after 24 hours, so a lapse that is still there, or
+a new one, warns again. A marker dated in the future or one that cannot be read
+warns too. CONNECTED removes the marker. NOT KNOWN leaves it alone.
 Marker file: PARAGRAPH_CONNECTION_STATE, default
 automation/.connection-warned.json (gitignored, per machine).
 
 The listing command is `claude`, or CLAUDE_BIN when that is set.
 """
-import json, os, re, shutil, subprocess, sys, time
-from urllib.parse import urlparse
+import calendar, json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.environ.get("PARAGRAPH_CONNECTION_STATE") or os.path.join(HERE, ".connection-warned.json")
+# The lane's tools are mcp__paragraph__*, so only a server with exactly this
+# name counts. Another name at the Paragraph address (for example
+# "claude.ai Paragraph", whose tools are mcp__claude_ai_Paragraph__*) does not.
 SERVER = "paragraph"
-HOST = "mcp.paragraph.com"
 TIMEOUT = 120
+MARKER_HOURS = 24
+STAMP = "%Y-%m-%dT%H:%M:%SZ"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 CONNECTED, LAPSED, UNKNOWN = "connected", "lapsed", "unknown"
@@ -52,20 +57,17 @@ def parse(listing):
         if ": " not in line or " - " not in line:
             continue
         name, rest = line.split(": ", 1)
-        target, status = rest.rsplit(" - ", 1)
+        # The status is everything after the first " - ", so the whole of it
+        # has to be Connected. "Failed - Connected" is not.
+        status = rest.split(" - ", 1)[1]
         # The status starts with a mark (a tick, a cross, a bang). Drop it.
         status = re.sub(r"^[^A-Za-z]+", "", status).strip()
-        url = target.split()[0] if target.split() else ""
-        host = (urlparse(url).hostname or "").lower()
-        found.append((name.strip(), host, status))
+        found.append((name.strip(), status))
 
-    rows = [r for r in found if r[0].lower() == SERVER]
+    rows = [r for r in found if r[0] == SERVER]
     if not rows:
-        # Fall back to the address only when no server carries the name.
-        rows = [r for r in found if r[1] == HOST]
-    if not rows:
-        return UNKNOWN, "no line for the %s server in the listing" % SERVER
-    statuses = sorted({r[2] for r in rows})
+        return UNKNOWN, "no line for a server named %s in the listing" % SERVER
+    statuses = sorted({r[1] for r in rows})
     if len(statuses) > 1:
         return UNKNOWN, "more than one %s line, and they disagree: %s" % (SERVER, "; ".join(statuses))
     status = statuses[0]
@@ -80,7 +82,7 @@ def read_listing(source):
     """Return (text, problem). Exactly one of them is None."""
     if source == "-":
         return sys.stdin.read(), None
-    if source:
+    if source is not None:
         try:
             with open(source, encoding="utf-8", errors="replace") as f:
                 return f.read(), None
@@ -104,11 +106,38 @@ def read_listing(source):
 
 
 def warned_at():
+    """Return the marker's time text when it still holds, else None.
+
+    It holds only when it can be read, is not dated in the future, and is not
+    older than MARKER_HOURS. Anything else means warn again.
+    """
     try:
         with open(STATE, encoding="utf-8") as f:
-            return json.load(f).get("warned_at")
-    except (OSError, ValueError, AttributeError):
+            text = json.load(f).get("warned_at")
+        age = time.time() - calendar.timegm(time.strptime(text, STAMP))
+    except (OSError, ValueError, AttributeError, TypeError, OverflowError):
         return None
+    if age < 0 or age > MARKER_HOURS * 3600:
+        return None
+    return text
+
+
+def say_warning(lines):
+    """Print the warning and flush it. True only when it really went out."""
+    if sys.stdout is None:
+        return False
+    try:
+        for line in lines:
+            print(line)
+        sys.stdout.flush()
+        return True
+    except (OSError, ValueError):
+        # Nobody can read the output. Point it at nothing so the exit is quiet.
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
+        return False
 
 
 def main(argv):
@@ -121,11 +150,13 @@ def main(argv):
             return 0
         if flag in ("--input", "--machine") and args:
             value = args.pop(0)
-            if flag == "--input":
-                source = value
-            else:
+            if flag == "--machine":
                 machine = value
-            continue
+                continue
+            if value:
+                source = value
+                continue
+            # An empty --input must never fall through to the live command.
         print("usage: check-connection.py [--input FILE|-] [--machine NAME]", file=sys.stderr)
         print("NOT KNOWN: the check was called wrongly, so the Paragraph connection was not read.")
         return 2
@@ -154,12 +185,19 @@ def main(argv):
     if earlier:
         print("LAPSED: the paragraph connection on %s shows \"%s\", not Connected." % (machine, detail))
         print("Already warned at %s. Do not post the warning again." % earlier)
+        print("It warns again %d hours after that, or after a run that sees it connected." % MARKER_HOURS)
         return 1
-    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    print("WARN: the paragraph connection on %s shows \"%s\", not Connected." % (machine, detail))
-    print("No draft can be made from %s until Zaal signs in again." % machine)
-    print("Zaal, one time: in Claude Code on %s type /mcp, pick paragraph, and sign in." % machine)
-    print("Post this warning once. Do not sign in for him and do not try another way in.")
+    stamp = time.strftime(STAMP, time.gmtime())
+    shown = say_warning([
+        "WARN: the paragraph connection on %s shows \"%s\", not Connected." % (machine, detail),
+        "No draft can be made from %s until Zaal signs in again." % machine,
+        "Zaal, one time: in Claude Code on %s type /mcp, pick paragraph, and sign in." % machine,
+        "Post this warning once. Do not sign in for him and do not try another way in.",
+    ])
+    if not shown:
+        # The warning did not go out, so no marker: the next start warns.
+        print("check-connection.py: the warning could not be printed, so no marker was written.", file=sys.stderr)
+        return 1
     try:
         with open(STATE, "w", encoding="utf-8") as f:
             json.dump({"warned_at": stamp, "status": detail}, f)
