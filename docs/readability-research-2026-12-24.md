@@ -8,12 +8,12 @@ related-docs:
   - docs/craft-research.md
   - docs/voice-guide.md
 original-query: "so lets deep research how to make our writing better"
-trigger: "Day 358 honoree feedback, Dec 24 2026: the facts were fine, but the writing style was hard to follow; read it out loud before sending."
+trigger: "Reader feedback, Dec 24 2026: a reader said the last edition was hard to read; read it out loud before sending."
 ---
 
 # Making the newsletter easier to follow
 
-Research for zaoonparagraph, Dec 24, 2026. DEEP tier: our own five recent editions measured, plus 43 outside sources (38 read in full).
+Research for zaoonparagraph, Dec 24, 2026. DEEP tier: our own four recent editions measured, plus 43 outside sources (38 read in full).
 
 The ZAOOS research library lives on the Mac, which was offline. This doc sits next to `docs/craft-research.md`, the newsletter's existing craft research, and can be filed into ZAOOS later.
 
@@ -22,11 +22,11 @@ The ZAOOS research library lives on the Mac, which was offline. This doc sits ne
 | # | Decision | Why |
 |---|---|---|
 | 1 | **USE a hard limit: no sentence over 25 words.** Aim for an edition average of 15 words or fewer. | GOV.UK uses 25 as its limit [1, 3]. Our two hardest-to-follow editions had 7 and 8 sentences over 25 words, and our two easiest had 3 and 1 (table below). |
-| 2 | **USE a density limit: one new name per sentence, and never stack a credit, a quote and a link in one sentence.** | The old Day 358 averaged 2.4 names of people, projects or products per sentence, with 6 quotes. That is the clearest difference from the editions that read well. No outside source tests this, so it is a house rule [30, 39]. |
+| 2 | **USE a density limit: one new name per sentence, and never stack a credit, a quote and a link in one sentence.** | The last edition averaged 2.4 names of people, projects or products per sentence, with 6 quotes. That is the clearest difference from the editions that read well. No outside source tests this, so it is a house rule [30, 39]. |
 | 3 | **USE one idea per sentence.** An "and", "which" or "so" that starts a second idea becomes a new sentence. | Three plain-language guides agree [5, 30, 31]. The processing cost of nested clauses has experimental support [33]. |
-| 4 | **USE 1 to 3 details per person, never the credit list.** Extra credits go to the long version or the research file. | Profile craft [34, 36, 39]. The award template already caps links at about eight. Nothing caps credits. |
+| 4 | **USE 1 to 3 details per person, never the credit list.** Extra credits go to the long version or the research file. | Profile craft [34, 36, 39]. The creator-award template, which is not in this repo yet, is said to cap links at about eight. Nothing caps credits. |
 | 5 | **USE a read-aloud gate before any preview link goes out:** Zaal reads it aloud, then a text-to-speech pass. | The research supports reading aloud [13, 17, 26]. A reader's own voice can still smooth over errors, and text-to-speech does not [15, 16]. |
-| 6 | **SKIP chopping everything short.** Vary the length and keep "because", "so" and "but". | Strings of clipped sentences read as a machine gun and lose the links between ideas [34, 41, 43]. The new Day 358 sits at an 11.2 average, close to this floor. |
+| 6 | **SKIP chopping everything short.** Vary the length and keep "because", "so" and "but". | Strings of clipped sentences read as a machine gun and lose the links between ideas [34, 41, 43]. |
 | 7 | **USE readability scores only as a warning,** never as the target. | The Flesch formula counts only sentence length and syllables [10]. The Hemingway app marked down Hemingway himself [12]. |
 | 8 | **USE a mechanical warning in `automation/check-voice.sh`** for sentences over 25 words and averages over 17. | Nothing checks sentence length today. The 25-word rule in `docs/craft-research.md` (rule 10) has existed since August with no enforcement. |
 
@@ -39,19 +39,18 @@ Body text only: from after "New here?" through the closing thanks. Sentences wer
 | Day 353, Ohnahji (131 views) | 476 | 13.6 | 28 | 3 | 1.2 | 0 | 5.7 |
 | Day 355, IMan (99 views) | 405 | 19.3 | 39 | 8 | 1.9 | 0 | 7.8 |
 | Day 356, EAT (103 views) | 411 | 13.3 | 34 | 1 | 1.1 | 2 | 5.6 |
-| Day 358, Candy, old text (the text she read) | 471 | 16.2 | 40 | 7 | 2.4 | 6 | 7.5 |
-| Day 358, Candy, new text (draft) | 270 | 11.2 | 20 | 0 | 1.1 | 1 | 4.9 |
+| The last edition, old text | 471 | 16.2 | 40 | 7 | 2.4 | 6 | 7.5 |
 
 View counts were read from Paragraph on Dec 24. Three editions are too few to link views to readability, so they are shown only as context.
 
 What the numbers say:
 
-- **The hard edition loads every sentence.** The old Day 358's average (16.2) is not extreme. What sets it apart is 2.4 names per sentence and 6 quotes, so a reader meets a new thing every few words.
+- **The hard edition loads every sentence.** The last edition's average (16.2) is not extreme. What sets it apart is 2.4 names per sentence and 6 quotes, so a reader meets a new thing every few words.
 - **Day 355 is the same problem, written longer.** It averages 19.3 words a sentence and has 8 sentences over 25 words. Its longest (39 words) explains what SONGCHAINN is and where IMan said it, all in one sentence.
 - **The editions that read easily come from Zaal talking.** Day 353 opens with "Our story goes back to 2023." It averages 13.6 words a sentence, with about one name per sentence.
-- **The worst sentences are credit sentences.** For example: "In 2024 she made the backdrop, merch, signs and flyers for ZAO-PALOOZA in New York, then all the branding for ZAO-CHELLA at Art Basel in Miami, where the first live WaveWarZ battle happened." That is 34 words, with five names and two events.
+- **The worst sentences are credit sentences.** One sentence lists several pieces of work, places and events in a row.
 
-Measurement script and inputs are kept outside the repo for this pass. The method above is enough to redo it.
+The table cannot be recounted from this repo: the measured texts, the script and its inputs are not in it. The method above is enough to redo it from the texts.
 
 ## Findings from outside sources
 
@@ -86,12 +85,12 @@ Measurement script and inputs are kept outside the repo for this pass. The metho
 - **Reading aloud:** the study and practitioners favour it [13, 17, 26], but UNC warns that your own voice hides errors [15]. Use both voice and text-to-speech.
 - **Lists:** Google and NN/g recommend bullets [9, 31]. The house rule is prose. Settle it by naming fewer things, not by listing them.
 - **Contractions:** GOV.UK avoids negative ones [3]. Keep them here, because a first-person newsletter should sound like Zaal talking [17].
-- **The nut graf:** Scanlan treats it as needed [21], while other editors find it formulaic when the story carries the point [19, 20]. For award pieces, keep it: it is the "why today" line the template already asks for.
+- **The nut graf:** Scanlan treats it as needed [21], while other editors find it formulaic when the story carries the point [19, 20]. For award pieces, keep it: it is the "why today" line the creator-award template is said to ask for (that template is not in this repo yet).
 
 ## The checklist (every edition, before the preview link goes out)
 
 1. **One sentence first.** Before drafting, write who or what this is and why it matters today. It goes in the first three paragraphs.
-2. **Open with Zaal's own line,** not a tour of things. "Our story goes back to 2023" beats "Open the design kit and look at the signs."
+2. **Open with Zaal's own line,** not a tour of things. "Our story goes back to 2023" is the model.
 3. **Pick 1 to 3 details.** Choose the ones that prove the one sentence. Everything else goes to the long version.
 4. **One idea per sentence.** Split at any "and", "which" or "so" that starts a new idea.
 5. **One new name per sentence.** Introduce a project, place or person in a sentence of its own before you say what they did there.
@@ -108,9 +107,9 @@ Measurement script and inputs are kept outside the repo for this pass. The metho
 | # | Action | Owner | Where |
 |---|---|---|---|
 | 1 | Add a warning to `automation/check-voice.sh` for any sentence over 25 words or an average over 17, with tests in `automation/test-check-voice.sh`. Warn only, never fail. | a lane, on Zaal's yes | PR on zaoonparagraph |
-| 2 | Add checklist items 3, 5 and 6 to the creator-award template's rules block. That template is on branch desktop/paragraph-1104, not yet on main. | lane | same branch as the template |
+| 2 | Add checklist items 3, 5 and 6 to the creator-award template's rules block. That template is not in this repo yet. | lane | wherever the template lands |
 | 3 | Rework Day 355's longest sentences as a practice set, and log the before and after in `docs/voice-guide.md` corrections. | lane | voice-guide |
-| 4 | Zaal reads the Day 358 draft aloud, as he told Candy he would. | Zaal | Paragraph editor |
+| 4 | Zaal reads the next edition aloud before its preview goes out. | Zaal | Paragraph editor |
 | 5 | Re-measure the next three editions with the same method, and add them to the table. | lane | this doc |
 
 ## Sources
