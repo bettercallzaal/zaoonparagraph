@@ -111,8 +111,21 @@ fi
 SOFT_TIME=$(grep -ioE "today|this morning|by tonight" "$FILE" | sort -u | tr '\n' ' ')
 [ -n "$SOFT_TIME" ] && echo "WARN  soft time references present (${SOFT_TIME}) - fine in a daily, cut them in an announcement"
 
-SIG_COUNT=$(grep -c "BetterCallZaal on behalf of the ZABAL Team" "$FILE")
+# Two sign-offs are accepted. The ZABAL Team line, used through 2026, and a closing
+# line that is exactly "Zaal", used by the Authentic Automation daily from January 1,
+# 2027. They share one count, so both together, or either one twice, still fails. A
+# bare "Zaal" line signs the post only when it is the last line with text in it.
+TEAM_SIGS=$(grep -c "BetterCallZaal on behalf of the ZABAL Team" "$FILE")
+read -r NAME_SIGS NAME_IS_LAST < <(awk '
+  { sub(/[[:space:]]+$/, "") }
+  $0 == "Zaal" { n++ }
+  $0 != "" { last = $0 }
+  END { print n + 0, (last == "Zaal") ? 1 : 0 }' "$FILE")
+SIG_COUNT=$((TEAM_SIGS + NAME_SIGS))
 check "exactly one signature (found: $SIG_COUNT)" $([ "$SIG_COUNT" -eq 1 ] && echo 0 || echo 1)
+if [ "$NAME_SIGS" -gt 0 ]; then
+  check "the Zaal sign-off is the last line" $([ "$NAME_IS_LAST" -eq 1 ] && echo 0 || echo 1)
+fi
 
 # opens with "zm." on the first non-empty, non-heading line
 # The opener is a bare "zm" in every published edition (day 205 through day 236).
@@ -124,7 +137,8 @@ check "exactly one signature (found: $SIG_COUNT)" $([ "$SIG_COUNT" -eq 1 ] && ec
 OPENING_LINE=$(sed 's/<!--.*-->//' "$FILE" \
   | awk '/<!--/{c=1} !c; /-->/{c=0}' \
   | grep -v '^#' | grep -v '^[[:space:]]*$' | head -1)
-if echo "$OPENING_LINE" | grep -qiE '^zm[.!]?$'; then
+# The one longer opener allowed is the New Year line, word for word.
+if echo "$OPENING_LINE" | grep -qiE '^zm([.!]?|, and happy new year)$'; then
   check "opens with zm" 0
 else
   echo "FAIL  opens with zm (found: \"$OPENING_LINE\")"

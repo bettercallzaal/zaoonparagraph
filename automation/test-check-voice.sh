@@ -82,6 +82,94 @@ $WORDS
 
 $SIG" --strict
 
+# The 2027 sign-off and the New Year opener.
+expect 0 "Zaal as the last line signs the post" "zm
+
+$WORDS
+
+Zaal"
+expect 0 "the New Year opener passes with the Zaal sign-off" "zm, and happy new year
+
+$WORDS
+
+Zaal"
+expect 0 "the New Year opener passes with the team sign-off" "zm, and happy new year
+
+$WORDS
+
+$SIG"
+expect 0 "Zaal inside a sentence is not a second signature" "zm
+
+Zaal wrote this. $WORDS
+
+Zaal"
+expect 1 "no signature fails" "zm
+
+$WORDS"
+expect 1 "team line and Zaal together fail" "zm
+
+$WORDS
+
+$SIG
+
+Zaal"
+expect 1 "two team lines fail" "zm
+
+$WORDS
+
+$SIG
+
+$SIG"
+expect 1 "two Zaal lines fail" "zm
+
+Zaal
+
+$WORDS
+
+Zaal"
+expect 1 "Zaal that is not the last line fails" "zm
+
+Zaal
+
+$WORDS"
+expect 1 "a last sentence ending in Zaal is not a signature" "zm
+
+$WORDS
+
+thanks from Zaal"
+expect 1 "lowercase zaal is not a signature" "zm
+
+$WORDS
+
+zaal"
+expect 1 "Zaal only inside a comment fails" "zm
+
+$WORDS
+
+<!--
+Zaal
+-->"
+expect 1 "any other text after zm fails" "zm, and welcome back
+
+$WORDS
+
+Zaal"
+expect 1 "text after the New Year opener fails" "zm, and happy new year everyone
+
+$WORDS
+
+Zaal"
+expect 1 "a missing opener still fails" "$WORDS
+
+Zaal"
+printf 'zm\r\n\r\n%s\r\n\r\nZaal\r\n' "$WORDS" > "$TMP/crlf.md"
+if "$SCRIPT_DIR/check-voice.sh" "$TMP/crlf.md" > /dev/null 2>&1; then
+  echo "ok    Windows line endings pass"
+else
+  echo "WRONG Windows line endings fail"
+  FAILED=1
+fi
+
 if [ "$FAILED" -ne 0 ]; then
   echo "voice gate self-test FAILED" >&2
   exit 1
