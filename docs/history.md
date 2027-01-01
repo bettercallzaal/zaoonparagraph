@@ -54,7 +54,7 @@ What each part is for now:
 The rest of the bash commands below are documented as that fallback, not as the
 daily habit.
 
-# Moved here on January 1, 2027
+## Moved here on January 1, 2027
 
 Both sections came out of the README word for word when [daily-workflow.md](daily-workflow.md) became the one description of the work. Kept as the record, not as instructions.
 
@@ -90,7 +90,7 @@ thing that writes to Paragraph.
 
 After step 4, record the edition in `published/` (`automation/record-edition.py`).
 
-Earlier status notes and the August flow decision are in [docs/history.md](history.md).
+Earlier status notes and the August flow decision are at the top of this page.
 
 ## Workflow example (the bash fallback, not the current habit)
 

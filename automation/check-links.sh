@@ -11,9 +11,22 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Resolve the file before changing folder. A file that cannot be read must
+# fail: it used to print "No links found." and pass.
+TARGET="${1:-}"
+if [ -n "$TARGET" ]; then
+  if [ ! -f "$TARGET" ] && [ -f "$REPO_ROOT/$TARGET" ]; then
+    TARGET="$REPO_ROOT/$TARGET"
+  fi
+  if [ ! -f "$TARGET" ] || [ ! -r "$TARGET" ]; then
+    echo "CANNOT CHECK: no readable file at $TARGET" >&2
+    exit 2
+  fi
+  TARGET="$(cd "$(dirname "$TARGET")" && pwd)/$(basename "$TARGET")"
+fi
 cd "$REPO_ROOT"
 
-TARGET="${1:-}"
 if [ -n "$TARGET" ]; then
   LINKS=$(grep -hoE '\]\((https?://[^)]+)\)' "$TARGET" 2>/dev/null \
     | sed -E 's/^\]\((.*)\)$/\1/' \

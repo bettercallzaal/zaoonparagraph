@@ -38,7 +38,8 @@ line of his own; the post must work without it.
 Title: "Authentic Automation, Day {N}: {title}", N counted from January 1, 2027 = Day 1.
 The slug stays zm-day-{N}-{short-title}.
 Opener: "zm" on its own line. Close: "Zaal" on its own line, the last line of the
-post. The 2026 tagline and the ZABAL Team signature are not used in this series.
+post, as in Day 365 (published December 31, 2026). The 2026 tagline and the ZABAL
+Team signature are not used in this series.
 
 The steps from here to published are in docs/daily-workflow.md.
 

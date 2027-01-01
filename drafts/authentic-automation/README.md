@@ -25,7 +25,7 @@ This folder is the brain for the series. A new agent should be able to write tom
 | 6 | Wed Jan 6 | [clean up after a test](days/2027-01-06-day-006.md) | HOLD |
 | 7 | Thu Jan 7 | [set the alarm early](days/2027-01-07-day-007.md) | HOLD |
 
-The files for Days 2 to 7 were written before the title and sign-off changed on January 1. Check each against the template before it goes to Zaal.
+The files for Days 1 to 7 still have the older title and sign-off. Check each against the template before it goes to Zaal.
 
 Status values: `draft` (in Paragraph, Zaal has not read it), `approved` (Zaal read it), `HOLD` (the story is not proven yet), `out` (Zaal published it; add the live link).
 

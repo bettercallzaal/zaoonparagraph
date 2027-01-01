@@ -58,7 +58,7 @@ python3 automation/record-edition.py <post-id>
 automation/status.sh
 ```
 
-This writes the file in `published/`, the post id, and both README tables. Commit the record on its own. In the series folder, set the day to `out` with its live link.
+This writes the file in `published/`, the post id, and both tables in `published/README.md`. Commit the record on its own. In the series folder, set the day to `out` with its live link.
 
 ## 6. Socials clipboard
 
@@ -81,6 +81,6 @@ The scripts `create-draft.sh`, `update-draft.sh` and `archive-issue.sh` are the 
 
 ## Who does what
 
-Since January 1, 2027, Grok Bot prepares the individual newsletters: steps 1 to 3, and the socials in step 6. Step 4 belongs to Zaal alone. The aim is to have an edition ready and approved the night before. Engineering sessions look after this repo, the checks, the website and the archive. They don't edit an edition's draft unless Zaal asks. This replaces the November 29, 2026 rule that only the Mac session writes to Paragraph ([record](history.md)).
+Zaal decided on January 1, 2027 that Grok Bot owns the individual newsletters. It does steps 1 to 3, and the socials in step 6. Step 4 belongs to Zaal alone. The aim is to have an edition ready and approved the night before. Engineering sessions look after this repo, the checks, the website and the archive. They don't edit an edition's draft unless Zaal asks. This replaces the November 29, 2026 rule that only the Mac session writes to Paragraph ([record](history.md)).
 
 Each edition has one Paragraph draft, and one session writes to it at a time.

@@ -164,6 +164,15 @@ else
   echo
 fi
 
+echo "### link gate self-test ###"
+echo
+if "$SCRIPT_DIR/test-check-links.sh"; then
+  echo
+else
+  FAIL=1
+  echo
+fi
+
 echo "### scheduled-post check self-test ###"
 echo
 if python3 "$SCRIPT_DIR/test-check-scheduled.py"; then
