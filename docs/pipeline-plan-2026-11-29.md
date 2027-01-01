@@ -1,5 +1,7 @@
 # Daily newsletter pipeline plan
 
+> The order of work, from idea to archive, is in [daily-workflow.md](daily-workflow.md). This is the November plan, kept as research; its procedure is superseded.
+
 Status: plan only, written 2026-11-29. No Paragraph settings or content were changed.
 
 ## Recommendation

@@ -8,7 +8,8 @@ Flow decision (2026-08-25): the Paragraph MCP flow is how editions ship. The
 bash pipeline in `automation/` is the tested fallback and the mechanical gate,
 not the posting path - no edition has gone through it since Day 194 in July, and
 the six editions published Jul 24 to Aug 24 all bypassed it. Evidence and the
-full reasoning are in the README. `published/` is now the record.
+full reasoning are in `docs/history.md`. `published/` is now the record. Since
+January 1, 2027 the steps themselves are in `docs/daily-workflow.md`.
 
 ## In this repo
 
@@ -16,7 +17,8 @@ full reasoning are in the README. `published/` is now the record.
 |---|---|
 | Draft pipeline, fallback path (voice gate, create/update draft, archive, thumbnails, link check) | `automation/` - see README |
 | The record of what actually published | `published/` - see `published/README.md` |
-| Formats | `templates/` (daily-3, weekly-recap, deep-dive) |
+| The daily workflow, idea to archive | `docs/daily-workflow.md` |
+| Formats | `templates/`, listed in `docs/daily-workflow.md` |
 | Craft rules - THE TWELVE + announcement skeleton, 21 fetched sources | `docs/craft-research.md` |
 | MCP operating manual (Mode C) + Mode B traps | `docs/mode-c-mcp-playbook.md` |
 | Tiptap node catalogue from 6 live publications | `docs/paragraph-node-catalogue.md` |

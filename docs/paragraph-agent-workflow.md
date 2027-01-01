@@ -1,5 +1,7 @@
 # Working with the Paragraph agent
 
+> The order of work, from idea to archive, is in [daily-workflow.md](daily-workflow.md). This page covers only Paragraph's own chat agent.
+
 How The ZAO newsletter uses Paragraph's built-in agent (app.paragraph.com, the chat beside each post), the rules that came out of the first week, and the one incident that set them. Started 2026-10-27.
 
 ## What the agent is used for

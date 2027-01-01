@@ -30,6 +30,18 @@ this file only holds judgment calls those cannot encode.
 - Receipts over adjectives: a finalist line is built from their actual
   submission entries (titles, counts, live links), never from vibes.
 
+## Reader rules
+
+From the December 2026 editorial direction, kept for 2027. No script can check these.
+
+- The title says what the edition is about, in plain words.
+- The person and the work come first. The ZAO and Zaal follow.
+- Write for someone who joined today. Explain a project or an idea the first time it appears.
+- Say why it matters to the reader. Reporting activity isn't enough.
+- One ask per edition.
+- Close the loop on a promise: done with proof, given a new date, or dropped plainly.
+- No promises about returns or earnings.
+
 ## Corrections log
 
 | Date | Before | After | Principle |
