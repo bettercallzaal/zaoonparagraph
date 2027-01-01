@@ -3,9 +3,8 @@
 <!-- subtitle: Aaron Rafferty of EAT on BCZ YapZ, and a challenge with $6,000 in prizes -->
 
 <!--
-DRAFT, ORD-2472, written Tue Dec 22 2026 before the 5 PM ET episode. Not published. Only Zaal publishes.
-Slug: zm-day-356-aaron-eat. Out by 11:59 PM ET tonight.
-Written in the past tense for the episode because it goes out after the show. If the show did not happen, do not publish this.
+PUBLISHED Dec 22 2026: https://paragraph.com/@thezao/zm-day-356-aaron-eat. This file is the archive copy. Do not publish it again.
+ORD-2472. Slug: zm-day-356-aaron-eat. Written before the 5 PM ET episode, in the past tense because it went out after the show.
 Zaal's two passages (Notion ORD-2472, 6:17 PM ET) are in, word for word, except "Aaron" became "Aaron Rafferty" in passage 1.
 Make-it-better loop, Dec 22 evening: 3 rounds of fresh read-only judges; round 3 returned YES on all 7 checks.
 
@@ -25,7 +24,7 @@ Receipts (all fetched Dec 22 2026, HTTP 200):
 - Money: the $6,000 and $2,000 figures stay, Zaal 20:10 ET Dec 21 on the Dec 22 plan page ("public on eat.ong").
 - Restaurant example and 'pay you even more': transcript 19:51 to 20:41. 'Friend having a bad day': transcript 24:40 to 25:58.
 - Entry needs two nominees and the caption tags: eat.ong/challenge steps and rules.
-Left out on purpose: the $EAT token, its price and trades, fees, the card, percentages, the spelled-out challenge hashtag.
+Left out on purpose: the $EAT token, its price and trades, fees, the card, percentages.
 -->
 
 zm

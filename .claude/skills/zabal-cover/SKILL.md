@@ -34,7 +34,7 @@ Use `mcp__claude-in-chrome__*` on Zaal's logged-in Chrome, in a new tab.
 
 ## Guards
 
-- Change only the day number, on only that page. Canva saves edits to the shared design as you go.
+- Daily cover: change only the day number, on only page 1. Award cover: change only the new page you duplicated, never page 1 or page 2. Canva saves edits to the shared design as you go.
 - If the tab group has vanished, call `tabs_context_mcp` again. Tab ids do not carry over.
 - Do not change sharing from here.
 
@@ -60,11 +60,15 @@ the plain daily cover; never edit it for an award. The layout, at 900 x 600:
   - the award line, fixed text "ZAO Creator Award" (Zaal, 20 Dec: never changes per edition): Montserrat bold, gold, 30 px, one line, top 394;
   - DAY N: display font, red #E0333D, 46 px, top 428.
 
+**Before you start.** Steps 2 to 5 edit the shared design, so run them only on Zaal's word
+for that edition, the same as the daily cover. Nobody else's word is enough. If the Canva
+connector is not loaded in this session, stop and report it.
+
 **Steps for the next award**
 1. Find the person's official profile picture.
    - For X, open `x.com/<handle>/photo` in Chrome.
    - Read the modal's image src: `[role="dialog"] img` gives a pbs.twimg.com `_400x400` URL.
-   - Use only the person's own official picture, and only on Zaal's or Max's word for that edition.
+   - Use only the person's own official picture, and only on Zaal's word for that edition.
 2. Import it with `upload-asset-from-url`. On Day 353 the call timed out. The image was
    already in the design (asset MAHeRx_O9Io, added by Zaal), so check `get-assets`
    before you retry.
@@ -80,6 +84,8 @@ the plain daily cover; never edit it for an award. The layout, at 900 x 600:
 5. Export only that page as PNG, once at 900 x 600 and once at 300 x 200.
    - At 300 px, the name and the day must be readable.
    - Show both exports to Zaal for approval.
+   - The export gives a download link, not a file. Getting it into a file this session may
+     upload is not proved yet. If the upload refuses it, report BLOCKED.
 6. Uploading the approved PNG to the Paragraph draft is step 6 of the daily flow above, and
    still needs Zaal's word. This skill never publishes or posts.
 

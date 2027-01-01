@@ -1,7 +1,8 @@
 # Day 339 - pass 2 (Paragraph lane, Desktop, ORD-1617)
 
 Source: live Paragraph draft Cym66ooYO9nI9Fw7bJEo, saved 19:21 EST Dec 4 (the Mac lane's version).
-Applied to Paragraph by MCP on Dec 4. Never scheduled or published.
+Applied to Paragraph by MCP on Dec 4.
+PUBLISHED Dec 5 2026 as year-of-the-zabal-day-339. The record is published/2026-12-05-day-339.md. Do not publish it again.
 
 ## Article
 
@@ -32,4 +33,4 @@ One ask: open trysparkz.com and dj.thezao.com, look around, and tell me what is 
 ## Checks
 - Links: dj.thezao.com/launch, dj.thezao.com, trysparkz.com, torches.md, issues/new/choose all 200.
 - #531, #537, #539 all MERGED Dec 4 (gh), so "yesterday" is true for a Dec 5 edition.
-- "Jose" kept: vault people/Jose.md says Jose for the person, Joseph Goats for artist contexts.
+- "Jose" kept: Jose for the person, Joseph Goats for artist contexts.
