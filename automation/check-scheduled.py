@@ -19,7 +19,7 @@ send time, the check prints UNKNOWN for that line. It does not call the time con
 Exit 0 all checks passed, 1 a check failed, 2 the check could not run.
 State file: PARAGRAPH_T5_STATE, default automation/.t5-approved.json (gitignored).
 """
-import datetime, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -111,11 +111,15 @@ def dead_links(post):
 def voice_gate(post):
     """The real gate, on the post as the API returns it. The API writes the sign-off as an
     escaped hyphen, which the gate would not read as the signature."""
+    # Windows looks in System32 before PATH, so a bare "bash" starts WSL, not Git Bash.
+    bash = shutil.which("bash")
+    if not bash:
+        cannot_run("bash was not found, so the voice gate did not run")
     body = re.sub(r"(?m)^\\- ", "- ", post.get("markdown") or "")
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
         f.write("# %s\n\n%s\n" % (post.get("title") or "", body))
     try:
-        r = subprocess.run(["bash", os.path.join(HERE, "check-voice.sh"), "--daily", f.name], capture_output=True, text=True)
+        r = subprocess.run([bash, os.path.join(HERE, "check-voice.sh"), "--daily", f.name], capture_output=True, text=True)
     finally:
         os.unlink(f.name)
     return r.returncode, [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
