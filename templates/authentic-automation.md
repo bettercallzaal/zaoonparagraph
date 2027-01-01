@@ -1,4 +1,4 @@
-# ZM Day {N}: {the day's title}
+# Authentic Automation, Day {N}: {the day's title}
 
 <!--
 format: authentic-automation daily
@@ -16,9 +16,7 @@ zm
 
 **Your turn.** {One question a reader can answer in a sentence.}
 
-*Building The ZAO in public, one day at a time.*
-
-- BetterCallZaal on behalf of the ZABAL Team
+Zaal
 
 <!--
 THE FORMAT (Authentic Automation daily)
@@ -37,10 +35,12 @@ The four parts, always in this order:
 Length: about a minute to read, roughly 80 to 140 words in the body. Zaal may add a
 line of his own; the post must work without it.
 
-Title: "ZM Day {N}: {title}", N counted from January 1, 2027 = Day 1.
-Opener: "zm" on its own line. Close: the tagline, then the signature line. In
-Paragraph the signature must be a plain paragraph, not a bullet: markdown "- text"
-becomes a bullet list, so send bodyJson or fix it after create-post.
+Title: "Authentic Automation, Day {N}: {title}", N counted from January 1, 2027 = Day 1.
+The slug stays zm-day-{N}-{short-title}.
+Opener: "zm" on its own line. Close: "Zaal" on its own line, the last line of the
+post. The 2026 tagline and the ZABAL Team signature are not used in this series.
+
+The steps from here to published are in docs/daily-workflow.md.
 
 Socials: each day file ends with draft text only, nothing posted. An X post under
 280 characters with the edition link, LinkedIn text with no link in the body and the

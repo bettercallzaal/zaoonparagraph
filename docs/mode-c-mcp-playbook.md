@@ -1,5 +1,7 @@
 # Mode C playbook - driving Paragraph through the MCP
 
+> The order of work, from idea to archive, is in [daily-workflow.md](daily-workflow.md). This page is the detail for step 3.
+
 Operational knowledge from the Day 230 finals edition build (2026-08-18), where the
 entire edition - text restructure, three inline images, cover, callout, button,
 links, two tweet embeds - was assembled without Zaal touching the editor. Everything

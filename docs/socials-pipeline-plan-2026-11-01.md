@@ -1,5 +1,7 @@
 # Newsletter to socials: what breaks today, and one plan
 
+> The order of work, from idea to archive, is in [daily-workflow.md](daily-workflow.md). This is the November plan for socials, kept as research. Step 6 there is current.
+
 Written 2026-11-01 for Zaal, grill item 47: "i wanna share it out as muhcu as possible but im not confirident in our piplein". Day 304 and Day 305 socials wait on this. Nothing here has been built, sent or posted.
 
 ## The plan in one paragraph

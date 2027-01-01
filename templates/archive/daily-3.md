@@ -19,6 +19,7 @@ day {N} of building on zabal gamez.
 - BetterCallZaal on behalf of the ZABAL Team
 
 <!--
+ARCHIVED January 1, 2027. The daily is now templates/authentic-automation.md.
 FILL RULES (delete this comment before publishing):
 - all lowercase, zero commas anywhere in the body
 - no emojis, no em dashes, no exclamation, no bullet lists - prose only

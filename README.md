@@ -2,39 +2,12 @@
 
 **The ZAO newsletter on Paragraph** - drafting, editing, publishing to Paragraph, and distribution all in one place. 400+ editions of daily build-in-public documentation across three series (Year of the ZAO, Year of the ZABAL, ZTalent).
 
-## Daily flow (decided 2026-11-29, ORD-1100)
+## Daily workflow
 
-Zaal approved this on 2026-11-29 at 18:28. It replaces every earlier description of
-who edits Paragraph. The repo is the source of truth; the Mac Claude pane is the only
-thing that writes to Paragraph.
+The steps from an idea to the archive are in [docs/daily-workflow.md](docs/daily-workflow.md).
+Start there. Agents stop at a draft, and only Zaal publishes.
 
-1. **Codex drafts in the repo.** A Codex lane on the Mac writes the edition to
-   `drafts/` and runs `automation/check-voice.sh` and `automation/check-links.sh`.
-   The draft opens with `zm`, signs off `- BetterCallZaal on behalf of the ZABAL Team`,
-   has no em dashes, and has no betting, trading, price, raise or investment words
-   (that last check is manual; the script does not test it). Every number, name and
-   result comes from a live source, never from memory. Codex never touches Paragraph.
-2. **The Mac writes to Paragraph through the official MCP.** The Mac pane creates
-   the post with `create-post` (status draft, `sendNewsletter` false) or, for an
-   existing draft, reads it with `get-post` and sends the whole document back with
-   `update-post` `bodyJson`, so buttons and embeds survive. It re-reads with
-   `get-post` and runs `automation/check-readback.py` against the draft file.
-   The link it gives Zaal comes from `automation/editor-url.py`: the MCP
-   `editorUrl` is `https://paragraph.com/editor/<id>`, and the editor he opens
-   is `https://app.paragraph.com/editor/<id>`. Operating detail:
-   `docs/mode-c-mcp-playbook.md`.
-3. **Zaal reviews and sends one fix message.** He reads the preview in Paragraph and
-   sends all fixes to the Mac in one message. Only the Mac edits. Paragraph's chat
-   agent gives suggestions only. The Desktop and Max chat never edit drafts.
-4. **Zaal publishes.** Nothing else publishes, schedules or emails an edition.
-5. **The Mac drafts the socials.** From the published post, the Mac drafts the X post,
-   the X article and the LinkedIn post as Paragraph content drafts grouped with the
-   post (`create-post-content-bucket`, then `create-content`). LinkedIn links go in
-   the first comment. Zaal posts them.
-
-After step 4, record the edition in `published/` (`automation/record-edition.py`).
-
-Earlier status notes and the August flow decision are in [docs/history.md](docs/history.md).
+Earlier flow decisions, including the November 29 one, are in [docs/history.md](docs/history.md).
 
 ## The desk: the terminal jobs on one page
 
@@ -147,7 +120,7 @@ automation/collect-wins.sh 2026-07-12
 |--------|---------|
 | `drafts/` | Markdown work-in-progress, not yet published. Currently empty. `drafts/archive/` holds triaged dailies that will never ship, with reasons |
 | `published/` | The record of editions that went live. Starts at Day 205 (2026-07-24), not the full 400+ back catalogue. See `published/README.md` for what these files are and are not |
-| `templates/` | Reusable markdown formats: `daily-3.md`, `deep-dive.md`, `weekly-recap.md`, and `authentic-automation.md`, the daily newsletter format from January 1, 2027 |
+| `templates/` | Markdown formats. `authentic-automation.md` is the daily from January 1, 2027; the rest are listed in `docs/daily-workflow.md` |
 | `drafts/authentic-automation/` | The brain for the Authentic Automation daily series: one file per day, the tip list, the story list with proof, reader feedback, and `how-to-write-tomorrow.md` |
 | `automation/` | Paragraph API integration scripts + voice/link checks + status reporting |
 | `research/` | Strategy notes, Paragraph platform findings, growth docs |
@@ -172,28 +145,12 @@ See `research/2026-07-10-headless-paragraph-experiment.md` for a working proof t
 - **Publishing is gated**: create-draft.sh pushes to Paragraph as a draft (never published). The only script that can publish is `automation/publish-post.sh`: it needs an action flag and `CONFIRM_POST_ID`, and the desk puts a typed confirm in front of it. Nothing in this repo publishes on its own.
 - **Post ID tracking**: automation/post-ids.json tracks which drafts map to which Paragraph post IDs, so `update-draft.sh` can edit in place without duplicates. Keep it in sync when publishing or archiving.
 
-## Workflow example (the bash fallback, not the current habit)
-
-The canonical flow is the MCP one - see `docs/mode-c-mcp-playbook.md`, and
-`docs/case-study-day230.md` for a worked edition. The sequence below is the
-fallback path. It works and it is safe, but no edition has shipped through it
-since Day 194 in July.
-
-1. Visit zabalnewsletterbuilder.vercel.app and compose a daily-3 issue.
-2. Copy the output and paste it into a new file: `drafts/2026-07-14-day-195.md`.
-3. Run `automation/check-voice.sh drafts/2026-07-14-day-195.md` to validate tone and formatting.
-4. Run `automation/create-draft.sh drafts/2026-07-14-day-195.md` to push it as a draft to Paragraph.
-5. Review the draft in the Paragraph editor (app.paragraph.com) for any final tweaks.
-6. Make edits locally and re-run `automation/update-draft.sh <post-id> drafts/2026-07-14-day-195.md` to sync.
-7. When ready, publish on Paragraph's UI.
-8. Run `automation/archive-issue.sh drafts/2026-07-14-day-195.md` to move it to `published/` and sync tracking.
-
 ## Voice rules (non-negotiable)
 
 - The recent style, the default since 2026-11-01: sentence case and real punctuation are fine. The old all-lowercase, zero-comma style is `check-voice.sh --strict`.
-- Every issue opens with "zm." (ZAO morning briefing signature).
+- Every issue opens with "zm".
 - No emojis. No em dashes (use plain hyphens).
-- Single signoff: "BetterCallZaal on behalf of the ZABAL Team."
+- One sign-off. The 2027 daily ends with "Zaal" on its own line. Editions through 2026 ended with "- BetterCallZaal on behalf of the ZABAL Team".
 - Prose in the real voice, never bullet lists.
 - See CLAUDE.md for full charter and enforcement.
 
@@ -207,7 +164,7 @@ since Day 194 in July.
 
 A fresh Claude Code session reading only this README should be able to:
 - Understand what the repo does and why it exists
-- Know which flow actually ships editions (MCP) and which one is the fallback (bash)
+- Find the daily workflow, and know that the MCP is the main path and bash the fallback
 - Set up the environment (copy `.env.example`, add PARAGRAPH_API_KEY) for the fallback path
 - Run any of the main commands without guessing
 - Know where to find strategy docs and how to pick up the next feature
@@ -216,8 +173,7 @@ A fresh Claude Code session reading only this README should be able to:
 
 Known gaps, so nobody reads silence as health: `automation/check-links.sh` does
 not scan `docs/`, and the 21 craft-research sources there are bare URLs it would
-not match anyway, so nothing rot-checks them. `automation/check-voice.sh`
-encodes the daily rules only and has no announcement mode. Both are open.
+not match anyway, so nothing rot-checks them.
 
 ## The amalgam (2026-08-18)
 

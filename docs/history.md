@@ -54,3 +54,56 @@ What each part is for now:
 The rest of the bash commands below are documented as that fallback, not as the
 daily habit.
 
+# Moved here on January 1, 2027
+
+Both sections came out of the README word for word when [daily-workflow.md](daily-workflow.md) became the one description of the work. Kept as the record, not as instructions.
+
+## Daily flow (decided 2026-11-29, ORD-1100)
+
+Zaal approved this on 2026-11-29 at 18:28. It replaces every earlier description of
+who edits Paragraph. The repo is the source of truth; the Mac Claude pane is the only
+thing that writes to Paragraph.
+
+1. **Codex drafts in the repo.** A Codex lane on the Mac writes the edition to
+   `drafts/` and runs `automation/check-voice.sh` and `automation/check-links.sh`.
+   The draft opens with `zm`, signs off `- BetterCallZaal on behalf of the ZABAL Team`,
+   has no em dashes, and has no betting, trading, price, raise or investment words
+   (that last check is manual; the script does not test it). Every number, name and
+   result comes from a live source, never from memory. Codex never touches Paragraph.
+2. **The Mac writes to Paragraph through the official MCP.** The Mac pane creates
+   the post with `create-post` (status draft, `sendNewsletter` false) or, for an
+   existing draft, reads it with `get-post` and sends the whole document back with
+   `update-post` `bodyJson`, so buttons and embeds survive. It re-reads with
+   `get-post` and runs `automation/check-readback.py` against the draft file.
+   The link it gives Zaal comes from `automation/editor-url.py`: the MCP
+   `editorUrl` is `https://paragraph.com/editor/<id>`, and the editor he opens
+   is `https://app.paragraph.com/editor/<id>`. Operating detail:
+   `docs/mode-c-mcp-playbook.md`.
+3. **Zaal reviews and sends one fix message.** He reads the preview in Paragraph and
+   sends all fixes to the Mac in one message. Only the Mac edits. Paragraph's chat
+   agent gives suggestions only. The Desktop and Max chat never edit drafts.
+4. **Zaal publishes.** Nothing else publishes, schedules or emails an edition.
+5. **The Mac drafts the socials.** From the published post, the Mac drafts the X post,
+   the X article and the LinkedIn post as Paragraph content drafts grouped with the
+   post (`create-post-content-bucket`, then `create-content`). LinkedIn links go in
+   the first comment. Zaal posts them.
+
+After step 4, record the edition in `published/` (`automation/record-edition.py`).
+
+Earlier status notes and the August flow decision are in [docs/history.md](history.md).
+
+## Workflow example (the bash fallback, not the current habit)
+
+The canonical flow is the MCP one - see `docs/mode-c-mcp-playbook.md`, and
+`docs/case-study-day230.md` for a worked edition. The sequence below is the
+fallback path. It works and it is safe, but no edition has shipped through it
+since Day 194 in July.
+
+1. Visit zabalnewsletterbuilder.vercel.app and compose a daily-3 issue.
+2. Copy the output and paste it into a new file: `drafts/2026-07-14-day-195.md`.
+3. Run `automation/check-voice.sh drafts/2026-07-14-day-195.md` to validate tone and formatting.
+4. Run `automation/create-draft.sh drafts/2026-07-14-day-195.md` to push it as a draft to Paragraph.
+5. Review the draft in the Paragraph editor (app.paragraph.com) for any final tweaks.
+6. Make edits locally and re-run `automation/update-draft.sh <post-id> drafts/2026-07-14-day-195.md` to sync.
+7. When ready, publish on Paragraph's UI.
+8. Run `automation/archive-issue.sh drafts/2026-07-14-day-195.md` to move it to `published/` and sync tracking.
