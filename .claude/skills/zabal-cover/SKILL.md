@@ -37,3 +37,51 @@ Use `mcp__claude-in-chrome__*` on Zaal's logged-in Chrome, in a new tab.
 - Change only the day number, on only that page. Canva saves edits to the shared design as you go.
 - If the tab group has vanished, call `tabs_context_mcp` again. Tab ids do not carry over.
 - Do not change sharing from here.
+
+## Creator Award thumbnail (first run: Day 353, 20 Dec 2026, ORD-2472)
+
+The Creator Award cover is a variant of the daily cover. Desktop Paragraph owns
+thumbnail production (ZM MAX, 20 Dec). This path uses the **Canva connector**
+(`mcp__claude_ai_Canva__*`), not Chrome clicks. It was proven end to end on Day 353.
+
+**The template page.** In ZABAL Daily Designs, page 2 holds the award layout. Page 1 is
+the plain daily cover; never edit it for an award. The layout, at 900 x 600:
+- **Crop-safe band: keep everything between y 64 and y 536.** Paragraph shows the cover
+  wide, roughly 16:9 in the editor and 1.91:1 on link cards, so it trims the top and
+  bottom of a 900 x 600 image. The first Day 353 export lost "Year of the" and the
+  bottom of the ring (Zaal, 20 Dec). The layout below was re-fitted to this band.
+- The background image (navy, geometric artwork, ZABAL wordmark) is used twice, both
+  layers scaled to 80% (1279.7 x 852.6) at -189.9,-199. "Year of the" sits at top 92.
+  A resize must keep the exact aspect ratio, or Canva refuses it.
+- A gold ring (#E8B931 ellipse, 230 px) at 72,300, with the photo in a circular frame
+  (214 px) at 80,308.
+- The text column starts at left 340:
+  - the recipient's name: the ZABAL display font, cream #F5E6C8, 52 px, one line, top 330;
+  - the award line, fixed text "ZAO Creator Award" (Zaal, 20 Dec: never changes per edition): Montserrat bold, gold, 30 px, one line, top 394;
+  - DAY N: display font, red #E0333D, 46 px, top 428.
+
+**Steps for the next award**
+1. Find the person's official profile picture.
+   - For X, open `x.com/<handle>/photo` in Chrome.
+   - Read the modal's image src: `[role="dialog"] img` gives a pbs.twimg.com `_400x400` URL.
+   - Use only the person's own official picture, and only on Zaal's or Max's word for that edition.
+2. Import it with `upload-asset-from-url`. On Day 353 the call timed out. The image was
+   already in the design (asset MAHeRx_O9Io, added by Zaal), so check `get-assets`
+   before you retry.
+3. Duplicate page 2 with `duplicate_page`, so page 2 stays the template. Then:
+   - `read-design` with `open_transaction` on the new page;
+   - `replace_text` the name and the day only (the award line stays "ZAO Creator Award");
+   - `update_fill` the circular frame with the new media id.
+4. Check every apply before you commit.
+   - Text that wraps or runs off the page is a defect: fix it.
+   - The warnings you can expect are the full-bleed background, the ring behind the photo,
+     and text over the background. Only those justify `commit_despite_warnings`.
+   - `text_align` takes `start`, not `left`.
+5. Export only that page as PNG, once at 900 x 600 and once at 300 x 200.
+   - At 300 px, the name and the day must be readable.
+   - Show both exports to Zaal for approval.
+6. Uploading the approved PNG to the Paragraph draft is step 6 of the daily flow above, and
+   still needs Zaal's word. This skill never publishes or posts.
+
+Never write the design's share link or edit URL into this repo (public); refer to the
+design by name.
