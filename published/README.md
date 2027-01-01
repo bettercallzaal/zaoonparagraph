@@ -149,6 +149,12 @@ series the check reads, or were never published, and this note does not claim wh
 | `2026-12-11-day-344.md` | 2026-12-11 | 344 | Year of the ZABAL - Day 344 | `DehXc4JTFLZsyUG1k62B` |
 | `2026-12-13-day-347.md` | 2026-12-13 | 347 | Year of the ZABAL - Day 347 | `2Oin6CA9Xfy3JW1yud61` |
 | `2026-12-14-day-348.md` | 2026-12-14 | 348 | Year of the ZABAL - Day 348 | `SACKH8rx5UXK6tfxUhc3` |
+| `2026-12-18-day-352.md` | 2026-12-18 | 352 | ZM Day 352: working with a genius and a baby at the same time | `s2ujMFx9yRvw90rmMuuH` |
+| `2026-12-20-day-353.md` | 2026-12-20 | 353 | ZM Day 353: Ohnahji got me live. Today he gets the first ZAO Creator Award | `vE64vyl7j9uuia94iwO4` |
+| `2026-12-21-day-355.md` | 2026-12-21 | 355 | ZM Day 355: IMan Afrikah makes the music and builds the tools. Today he gets the second ZAO Creator Award | `qAquZLe20Hcb6YH2OSZG` |
+| `2026-12-22-day-356.md` | 2026-12-22 | 356 | ZM Day 356: One meal, one video, and it all flows. Aaron Rafferty on EAT | `xnShxiJneIlucCTxmJOB` |
+| `2026-12-26-day-359.md` | 2026-12-26 | 359 | ZM Day 359: My community helped me get to Singapore. Now help me tell the story | `QKBFseugu2KNZfTQK5HZ` |
+| `2026-12-31-day-365.md` | 2026-12-31 | 365 | ZM Day 365: Seven Years of Branches, One Direction | `Yde5M9PpsRmet60fhtyk` |
 
 Subtitles, cover images and live URLs:
 
@@ -185,6 +191,12 @@ Subtitles, cover images and live URLs:
 | 306 | ZAO Fractal 122 is tonight at 6 PM Eastern. Who's joining? | https://paragraph.com/@thezao/year-of-the-zabal-day-306 |
 | 307 | Ali gifted stock to The ZAO and members can snag some. | https://paragraph.com/@thezao/year-of-the-zabal-day-307 |
 | 348 | Sparkz gets a Listen page full of SONGCHAINN songs, Hearths can hand out their own hats, and DJ ZAO gets 248 more songs cleared to play | https://paragraph.com/@thezao/year-of-the-zabal-day-348 |
+| 365 | The last edition of the Year of the ZABAL, and where I'm going next | https://blog.thezao.com/zm-day-365-seven-years-of-branches |
+| 359 | I'm filming everything here, and I'm looking for people to edit it | https://blog.thezao.com/zm-day-359-singapore |
+| 356 | Aaron Rafferty of EAT on BCZ YapZ, and a challenge with $6,000 in prizes | https://blog.thezao.com/zm-day-356-aaron-eat |
+| 355 | The second ZAO Creator Award goes to IMan Afrikah. | https://blog.thezao.com/zm-day-355-iman-afrikah-creator-award |
+| 353 | The first ZAO Creator Award goes to Ohnahji. | https://blog.thezao.com/zm-day-353-ohnahji-creator-award |
+| 352 | Why AI still makes me repeat myself, plus what moved since Day 348 | https://blog.thezao.com/zm-day-352 |
 | 347 | ZAO Fractal 128 is tomorrow, Monday December 14, at 6pm Eastern on The ZAO Discord. Come share your week. | https://blog.thezao.com/year-of-the-zabal-day-347 |
 | 344 | I'm going to the World Zoroastrian Congress in Singapore, and my community is helping me get there | https://blog.thezao.com/year-of-the-zabal-day-344 |
 | 343 | DJ ZAO has its own token, a launch video and a bounty for your best idea | https://blog.thezao.com/year-of-the-zabal-day-343 |
