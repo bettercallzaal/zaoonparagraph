@@ -17,6 +17,9 @@ dist/
 # Approval hashes for automation/check-scheduled.py, per machine
 automation/.t5-approved.json
 
+# Warn-once marker for automation/check-connection.py, per machine
+automation/.connection-warned.json
+
 # OS
 .DS_Store
 
